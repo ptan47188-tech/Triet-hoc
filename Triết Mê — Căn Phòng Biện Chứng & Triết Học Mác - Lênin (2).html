@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triết Mê — Căn Phòng Biện Chứng & Triết Học Mác - Lênin</title>
+
+  <!-- Google Fonts hỗ trợ tiếng Việt hoàn hảo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF6EE',
+            paperDark: '#F0E8D8',
+            ink: '#1A1D2E',
+            amberAccent: '#D97706',
+            terracotta: '#C2410C',
+            tealAccent: '#0F766E',
+            indigoAccent: '#4338CA',
+            nightBg: '#111422',
+            nightCard: '#1A1F33',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #FAF6EE;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F0E8D8;
+      --text-main: #1A1D2E;
+      --border-soft: rgba(26, 29, 46, 0.12);
+    }
+    html.dark {
+      --bg-main: #111422;
+      --bg-card: #1A1F33;
+      --bg-subtle: #232A45;
+      --text-main: #F5F2EB;
+      --border-soft: rgba(245, 242, 235, 0.14);
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Animation mượt mà */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { filter: drop-shadow(0 0 0px rgba(217, 119, 6, 0.2)); }
+      50% { filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.95)); }
+    }
+    @keyframes shakeNo {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(0) scale(0.9); opacity: 0.85; }
+      100% { transform: translateY(-28px) scale(1.2); opacity: 0; }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-float { animation: floatSoft 4s ease-in-out infinite; }
+    .anim-highlight { animation: pulseRing 1.1s ease-in-out infinite; }
+    .anim-shake { animation: shakeNo 0.45s ease-in-out; }
+    .anim-steam { animation: steamRise 1.6s ease-out infinite; }
+    .anim-spin { animation: spinSlow 4s linear infinite; transform-origin: center; }
+
+    /* Vật thể kéo thả trong Căn Phòng Biện Chứng */
+    .room-draggable {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .room-draggable:hover {
+      filter: drop-shadow(0 6px 8px rgba(26, 29, 46, 0.25));
+    }
+    .room-draggable.is-dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 14px 16px rgba(26, 29, 46, 0.42));
+    }
+    .room-draggable.is-selected {
+      filter: drop-shadow(0 0 10px #D97706);
+    }
+
+    .room-zone {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    .room-zone.zone-active {
+      filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.9));
+    }
+
+    /* Thẻ lật 3D */
+    .flip-card { perspective: 1100px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    /* Thanh trượt tuỳ chỉnh */
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0F766E 0%, #D97706 55%, #C2410C 100%);
+      outline: none;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FAF6EE;
+      border: 4px solid #C2410C;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    #trolley-car { transition: transform 1.4s cubic-bezier(0.35, 0, 0.25, 1); }
+
+    /* Thanh cuộn gọn */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 120, 140, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amberAccent/30">
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-paper/90 dark:bg-nightBg/90 backdrop-blur-md border-b border-ink/10 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo -->
+      <button onclick="switchMainTab('room')" class="flex items-center gap-2.5 text-left group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-ink dark:bg-amberAccent text-paper flex items-center justify-center shadow-sm group-hover:bg-terracotta transition-colors">
+          <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none">
+            <circle cx="20" cy="20" r="14" stroke="#FAF6EE" stroke-width="2" />
+            <circle cx="15" cy="18" r="3" fill="#FAF6EE" />
+            <circle cx="25" cy="18" r="3" fill="#FAF6EE" />
+            <circle cx="15" cy="18" r="1.2" fill="#1A1D2E" />
+            <circle cx="25" cy="18" r="1.2" fill="#1A1D2E" />
+            <path d="M18 22L20 25L22 22H18Z" fill="#D97706" />
+          </svg>
+        </div>
+        <div class="hidden sm:block">
+          <span class="font-serif-display font-bold text-lg leading-none block">Triết Mê</span>
+          <span class="text-[11px] opacity-65 font-medium">Căn Phòng Biện Chứng</span>
+        </div>
+      </button>
+
+      <!-- 4 Tab chính (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-paperDark/80 dark:bg-nightCard p-1 rounded-2xl border border-ink/10 dark:border-white/10">
+        <button onclick="switchMainTab('room')" data-tab="room" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">🏠 Căn Phòng Biện Chứng</button>
+        <button onclick="switchMainTab('library')" data-tab="library" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">📚 Kho Kiến Thức Mác - Lênin</button>
+        <button onclick="switchMainTab('arena')" data-tab="arena" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">⚡ Đấu Trường Đúng / Sai</button>
+        <button onclick="switchMainTab('labs')" data-tab="labs" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">🧪 Thí Nghiệm & Thẻ 3D</button>
+      </nav>
+
+      <!-- XP, Cấp bậc & Dark Mode -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 bg-paperDark dark:bg-nightCard border border-ink/10 dark:border-white/10 px-3 py-1.5 rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-amberAccent animate-pulse"></span>
+          <span class="text-xs font-extrabold"><span id="header-xp">0</span> XP</span>
+          <span class="hidden md:inline text-[11px] font-bold px-2 py-0.5 rounded-full bg-tealAccent/15 text-tealAccent dark:text-emerald-300" id="header-rank">Tân Sinh Viên</span>
+        </div>
+        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl border border-ink/10 dark:border-white/15 flex items-center justify-center hover:bg-paperDark dark:hover:bg-nightCard transition-colors" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển Sáng Tối">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Tab chính (Mobile / Tablet) -->
+    <div class="lg:hidden border-t border-ink/10 dark:border-white/10 px-2 py-1.5 flex items-center justify-between gap-1 overflow-x-auto bg-paper/95 dark:bg-nightBg/95">
+      <button onclick="switchMainTab('room')" data-tab="room" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">🏠 Căn Phòng</button>
+      <button onclick="switchMainTab('library')" data-tab="library" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">📚 Kho 15 Chủ Đề</button>
+      <button onclick="switchMainTab('arena')" data-tab="arena" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">⚡ Đúng / Sai</button>
+      <button onclick="switchMainTab('labs')" data-tab="labs" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">🧪 Thí Nghiệm</button>
+    </div>
+  </header>
+
+  <!-- ==================== HERO NHỎ GỌN & THANH TIẾN ĐỘ ==================== -->
+  <section class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-3">
+    <div class="rounded-3xl bg-gradient-to-r from-paperDark via-paper to-amberAccent/10 dark:from-nightCard dark:via-nightCard dark:to-indigoAccent/20 border border-ink/10 dark:border-white/10 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta dark:text-orange-300">Triết học Mác - Lênin trực quan</span>
+          <span class="text-xs font-semibold opacity-70">Kéo thả đồ vật • Học qua trải nghiệm</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Di chuyển mọi thứ trong căn phòng để đánh thức quy luật triết học!</h1>
+      </div>
+
+      <div class="min-w-[230px] bg-white/80 dark:bg-nightBg/70 rounded-2xl p-3 border border-ink/10 dark:border-white/10 space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span>Khám phá căn phòng</span>
+          <span class="text-tealAccent dark:text-emerald-400"><span id="room-progress-count">0</span>/16 hiện tượng</span>
+        </div>
+        <div class="w-full h-2.5 bg-ink/10 dark:bg-white/10 rounded-full overflow-hidden">
+          <div id="room-progress-bar" class="h-full bg-gradient-to-r from-amberAccent via-terracotta to-tealAccent rounded-full transition-all duration-500" style="width: 3%;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pb-16">
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: 🏠 CĂN PHÒNG BIỆN CHỨNG TƯƠNG TÁC                                -->
+    <!-- ======================================================================= -->
+    <section id="tab-room" class="main-tab-panel space-y-4">
+      <!-- Thanh gợi ý nhiệm vụ (Chips) -->
+      <div class="bg-white dark:bg-nightCard rounded-2xl border border-ink/10 dark:border-white/10 p-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold text-terracotta dark:text-orange-300 flex items-center gap-1.5">
+            ✨ Gợi ý thử ngay (bấm để chỉ dẫn trong phòng):
+          </span>
+          <div class="flex items-center gap-2">
+            <span id="selection-status" class="text-[11px] font-bold text-indigoAccent dark:text-indigo-300 hidden"></span>
+            <button onclick="resetRoomPositions()" class="text-xs font-bold px-3 py-1 rounded-lg bg-paperDark dark:bg-white/10 hover:bg-amberAccent/25 transition-colors">
+              ↺ Đặt lại phòng
+            </button>
+          </div>
+        </div>
+        <div id="mission-chips" class="flex gap-1.5 overflow-x-auto pb-1">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+
+      <!-- Khung chính: Căn phòng 2.5D (Trái) + Thẻ Triết Học Trực Quan (Phải) -->
+      <div class="grid lg:grid-cols-12 gap-5 items-start">
+        <!-- Cột trái: Căn phòng SVG 2.5D -->
+        <div class="lg:col-span-7 xl:col-span-8 bg-white dark:bg-nightCard rounded-3xl border-2 border-ink/10 dark:border-white/10 p-2.5 sm:p-3.5 shadow-lg">
+          <div class="relative w-full overflow-hidden rounded-2xl border border-ink/10 dark:border-white/10">
+            <svg id="philosophy-room-svg" viewBox="0 0 920 560" class="w-full h-auto block select-none" style="touch-action: pan-y;">
+              <defs>
+                <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F7EFE0" />
+                  <stop offset="100%" stop-color="#EADBC2" />
+                </linearGradient>
+                <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#DFC9A6" />
+                  <stop offset="100%" stop-color="#C9AC82" />
+                </linearGradient>
+                <linearGradient id="sunRay" x1="0.5" y1="0" x2="0.5" y2="1">
+                  <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#FDE68A" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FDE047" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#FDE047" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="portalGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4338CA" />
+                  <stop offset="50%" stop-color="#0F766E" />
+                  <stop offset="100%" stop-color="#D97706" />
+                </linearGradient>
+              </defs>
+
+              <!-- 1. TƯỜNG & SÀN 2.5D -->
+              <rect x="0" y="0" width="920" height="275" fill="url(#wallGrad)" />
+              <!-- Góc tối bên trái -->
+              <polygon points="0,0 165,0 165,275 0,340" fill="#23263A" opacity="0.9" />
+              <!-- Sàn gỗ -->
+              <polygon points="0,275 920,275 920,468 0,468" fill="url(#floorGrad)" />
+              <line x1="0" y1="275" x2="920" y2="275" stroke="#8C6D46" stroke-width="4" />
+
+              <!-- 2. TẦNG NỀN MÓNG: CƠ SỞ HẠ TẦNG (QHSX) -->
+              <g id="zone-csht" class="room-zone" onclick="handleZoneClick('csht')">
+                <rect x="0" y="468" width="920" height="92" fill="#2A2F45" />
+                <rect x="12" y="476" width="896" height="76" rx="12" fill="#1F2437" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" />
+                <!-- Bánh răng kinh tế -->
+                <g transform="translate(55, 514)">
+                  <circle r="18" fill="#D97706" opacity="0.9" />
+                  <circle r="7" fill="#1F2437" />
+                </g>
+                <text x="90" y="505" fill="#FDE68A" font-size="14" font-weight="800">⚙️ CƠ SỞ HẠ TẦNG (Toàn bộ Quan hệ sản xuất — KHÔNG PHẢI điện, đường, trường, trạm!)</text>
+                <text id="csht-status-text" x="90" y="528" fill="#E2E8F0" font-size="12.5" font-weight="600">Hình thái hiện tại: Xã hội chủ nghĩa (Công hữu TLSX chủ yếu • Hợp tác bình đẳng)</text>
+                <rect x="745" y="492" width="146" height="40" rx="10" fill="#D97706" />
+                <text x="818" y="517" text-anchor="middle" fill="#FAF6EE" font-size="12" font-weight="800">Đổi QHSX ↻</text>
+              </g>
+
+              <!-- 3. CÁC VÙNG TƯƠNG TÁC TRÊN TƯỜNG & SÀN -->
+
+              <!-- Vùng: Góc tối cô lập -->
+              <g id="zone-dark" class="room-zone" onclick="handleZoneClick('dark')">
+                <rect x="14" y="210" width="128" height="125" rx="16" fill="#161926" stroke="#475569" stroke-width="2" stroke-dasharray="5 4" />
+                <text x="78" y="236" text-anchor="middle" fill="#94A3B8" font-size="12" font-weight="700">🌑 Góc Tối</text>
+                <text x="78" y="252" text-anchor="middle" fill="#64748B" font-size="10.5">Cô lập tuyệt đối</text>
+              </g>
+
+              <!-- Vùng: Bậu cửa sổ đầy nắng -->
+              <g id="zone-window" class="room-zone" onclick="handleZoneClick('window')">
+                <rect x="195" y="34" width="165" height="145" rx="12" fill="#7DD3FC" stroke="#8C6D46" stroke-width="6" />
+                <circle cx="318" cy="72" r="22" fill="#FDE047" />
+                <line x1="277" y1="34" x2="277" y2="179" stroke="#8C6D46" stroke-width="4" />
+                <line x1="195" y1="106" x2="360" y2="106" stroke="#8C6D46" stroke-width="4" />
+                <polygon points="195,179 360,179 400,275 165,275" fill="url(#sunRay)" pointer-events="none" />
+                <rect x="185" y="175" width="185" height="14" rx="5" fill="#A47E52" />
+                <text x="277" y="206" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800">☀️ Bậu Cửa Sổ Nắng</text>
+              </g>
+
+              <!-- Vùng: Bảng Luật & Tranh Văn Hóa (KIẾN TRÚC THƯỢNG TẦNG) -->
+              <g id="zone-kttt" class="room-zone" onclick="handleZoneClick('kttt')">
+                <rect x="395" y="28" width="320" height="145" rx="14" fill="#FAF6EE" stroke="#4338CA" stroke-width="3" />
+                <rect x="407" y="40" width="142" height="120" rx="8" fill="#EEF2FF" stroke="#4338CA" stroke-opacity="0.3" />
+                <text x="478" y="64" text-anchor="middle" fill="#4338CA" font-size="12" font-weight="800">🏛️ PHÁP LUẬT &amp; NHÀ NƯỚC</text>
+                <text id="kttt-law-text" x="478" y="92" text-anchor="middle" fill="#1A1D2E" font-size="11" font-weight="600">Nhà nước của dân,</text>
+                <text id="kttt-law-text2" x="478" y="109" text-anchor="middle" fill="#1A1D2E" font-size="11" font-weight="600">do dân, vì dân</text>
+                <rect x="561" y="40" width="142" height="120" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-opacity="0.4" />
+                <text x="632" y="64" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">🎨 VĂN HÓA &amp; TƯ TƯỞNG</text>
+                <text id="kttt-culture-text" x="632" y="92" text-anchor="middle" fill="#1A1D2E" font-size="11" font-weight="600">Nhân văn, tiến bộ,</text>
+                <text id="kttt-culture-text2" x="632" y="109" text-anchor="middle" fill="#1A1D2E" font-size="11" font-weight="600">đậm đà bản sắc</text>
+                <text x="555" y="191" text-anchor="middle" fill="#4338CA" font-size="11.5" font-weight="800">🏛️ Kiến trúc thượng tầng (Chạm để xem tác động ngược)</text>
+              </g>
+
+              <!-- Vùng: Cổng Thời Gian Lịch Sử -->
+              <g id="zone-portal" class="room-zone" onclick="handleZoneClick('portal')">
+                <ellipse cx="835" cy="140" rx="54" ry="86" fill="url(#portalGrad)" stroke="#FDE68A" stroke-width="4" />
+                <ellipse cx="835" cy="140" rx="36" ry="62" fill="#1E1B4B" opacity="0.65" />
+                <text x="835" y="135" text-anchor="middle" fill="#FDE68A" font-size="24">⏳</text>
+                <text x="835" y="162" text-anchor="middle" fill="#FAF6EE" font-size="11" font-weight="800">Cổng Thời Gian</text>
+                <text x="835" y="177" text-anchor="middle" fill="#C7D2FE" font-size="10">5 Hình thái KT-XH</text>
+              </g>
+
+              <!-- Vùng: Bếp đun -->
+              <g id="zone-stove" class="room-zone" onclick="handleZoneClick('stove')">
+                <rect x="28" y="362" width="132" height="82" rx="14" fill="#334155" stroke="#1E293B" stroke-width="3" />
+                <ellipse cx="94" cy="378" rx="38" ry="12" fill="#1E293B" />
+                <ellipse id="stove-burner" cx="94" cy="378" rx="28" ry="8" fill="#EF4444" opacity="0.35" />
+                <text x="94" y="420" text-anchor="middle" fill="#FAF6EE" font-size="12" font-weight="800">🔥 Bếp Đun</text>
+                <text id="stove-temp-label" x="94" y="436" text-anchor="middle" fill="#FDE68A" font-size="10.5" font-weight="700">25°C (Đặt nước lên)</text>
+              </g>
+
+              <!-- Vùng: Ổ điện tường -->
+              <g id="zone-outlet" class="room-zone" onclick="handleZoneClick('outlet')">
+                <rect x="195" y="226" width="44" height="36" rx="7" fill="#FAF6EE" stroke="#64748B" stroke-width="2" />
+                <circle cx="209" cy="244" r="3.5" fill="#1E293B" />
+                <circle cx="225" cy="244" r="3.5" fill="#1E293B" />
+                <text x="217" y="274" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="800">⚡ Ổ Điện</text>
+              </g>
+
+              <!-- Vùng: Bàn Thực Nghiệm & Sổ Ghi Chép -->
+              <g id="zone-desk" class="room-zone" onclick="handleZoneClick('desk')">
+                <rect x="650" y="340" width="235" height="96" rx="14" fill="#92400E" opacity="0.92" stroke="#451A03" stroke-width="3" />
+                <rect x="664" y="352" width="207" height="68" rx="8" fill="#B45309" />
+                <text x="767" y="410" text-anchor="middle" fill="#FEF3C7" font-size="12" font-weight="800">🔬 Bàn Thực Nghiệm &amp; Sản Xuất</text>
+              </g>
+
+              <!-- Hiệu ứng đặc biệt (ánh sáng đèn, hơi nước, tia kết nối) -->
+              <g id="room-fx-layer" pointer-events="none">
+                <circle id="fx-lamp-glow" cx="265" cy="255" r="95" fill="url(#lampGlow)" opacity="0" />
+                <g id="fx-steam" opacity="0" transform="translate(94, 330)">
+                  <circle cx="-10" cy="0" r="9" fill="#FFFFFF" opacity="0.7" class="anim-steam" />
+                  <circle cx="8" cy="-6" r="11" fill="#FFFFFF" opacity="0.7" class="anim-steam" style="animation-delay:0.4s" />
+                  <circle cx="0" cy="-14" r="8" fill="#FFFFFF" opacity="0.6" class="anim-steam" style="animation-delay:0.8s" />
+                </g>
+                <line id="fx-social-line" x1="0" y1="0" x2="0" y2="0" stroke="#0F766E" stroke-width="3" stroke-dasharray="6 4" opacity="0" />
+              </g>
+
+              <!-- 4. LỚP CÁC ĐỐI TƯỢNG KÉO THẢ (13 VẬT THỂ & NHÂN VẬT) -->
+              <g id="draggables-layer">
+                <!-- Các phần tử sẽ được render và gắn Pointer Events bằng JS -->
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-[11px] sm:text-xs opacity-65 mt-2.5 text-center">
+            💡 <strong>Mẹo thao tác:</strong> Kéo thả trực tiếp nhân vật/đồ vật lại gần nhau hoặc vào các khu vực. Trên điện thoại, bạn cũng có thể <strong>Chạm chọn vật 1 → Chạm vật/vùng 2</strong>!
+          </p>
+        </div>
+
+        <!-- Cột phải: Khung Thẻ Triết Học Trực Quan -->
+        <div class="lg:col-span-5 xl:col-span-4 space-y-4">
+          <div id="philosophy-live-card" class="bg-white dark:bg-nightCard rounded-3xl border-2 border-amberAccent/40 p-5 shadow-lg space-y-4">
+            <!-- Nội dung động cập nhật ngay khi người dùng tương tác -->
+          </div>
+
+          <!-- Nhật ký 16 hiện tượng đã mở khóa -->
+          <div class="bg-white dark:bg-nightCard rounded-2xl border border-ink/10 dark:border-white/10 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-sm">📖 Nhật Ký Khám Phá (<span id="log-count">0</span>/16)</h3>
+              <span class="text-[11px] opacity-60">Bấm để xem lại</span>
+            </div>
+            <div id="discovery-log" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+              <span class="text-xs opacity-60 italic">Hãy kéo một đồ vật hoặc nhân vật trong phòng để mở khóa hiện tượng đầu tiên!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: 📚 KHO KIẾN THỨC TRIẾT HỌC MÁC - LÊNIN (15 CHỦ ĐỀ)               -->
+    <!-- ======================================================================= -->
+    <section id="tab-library" class="main-tab-panel hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-nightCard p-4 rounded-2xl border border-ink/10 dark:border-white/10 shadow-sm">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterLibrary('all')" data-filter="all" class="lib-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-paper dark:bg-amberAccent">Tất cả (15)</button>
+          <button onclick="filterLibrary('dvbc')" data-filter="dvbc" class="lib-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10">Duy vật biện chứng</button>
+          <button onclick="filterLibrary('pbc')" data-filter="pbc" class="lib-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10">Phép biện chứng</button>
+          <button onclick="filterLibrary('dvls')" data-filter="dvls" class="lib-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10">Duy vật lịch sử</button>
+        </div>
+        <div class="relative w-full md:w-64">
+          <input id="library-search" type="text" oninput="renderLibrary()" placeholder="Tìm từ khóa (Lượng-Chất, CSHT...)" class="w-full px-4 py-2 rounded-xl text-xs sm:text-sm bg-paper dark:bg-nightBg border border-ink/15 dark:border-white/15 focus:outline-none focus:border-amberAccent" />
+        </div>
+      </div>
+
+      <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Render 15 chủ đề bằng JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 3: ⚡ ĐẤU TRƯỜNG NHẬN ĐỊNH ĐÚNG / SAI (20 CÂU ÔN THI)               -->
+    <!-- ======================================================================= -->
+    <section id="tab-arena" class="main-tab-panel hidden max-w-3xl mx-auto space-y-5">
+      <div class="bg-white dark:bg-nightCard rounded-3xl border-2 border-ink/10 dark:border-white/10 p-5 sm:p-8 shadow-lg space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 dark:border-white/10 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-terracotta dark:text-orange-300">Ôn thi Triết học Mác - Lênin</span>
+            <h2 class="text-2xl font-extrabold mt-0.5">⚡ Đấu Trường Nhận Định Đúng / Sai</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-amberAccent/15 text-amberAccent text-xs font-extrabold">🔥 Chuỗi: <span id="arena-streak">0</span></span>
+            <span class="px-3 py-1.5 rounded-xl bg-tealAccent/15 text-tealAccent dark:text-emerald-300 text-xs font-extrabold">Điểm: <span id="arena-score">0</span>/20</span>
+          </div>
+        </div>
+
+        <div id="arena-body" class="space-y-5">
+          <!-- Render câu hỏi bằng JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 4: 🧪 PHÒNG THÍ NGHIỆM TƯ DUY & THẺ LẬT 3D                          -->
+    <!-- ======================================================================= -->
+    <section id="tab-labs" class="main-tab-panel hidden space-y-10">
+      <!-- 3 Phòng thí nghiệm kinh điển -->
+      <div class="bg-white dark:bg-nightCard rounded-3xl border-2 border-ink/10 dark:border-white/10 p-5 sm:p-7 shadow-lg space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigoAccent dark:text-indigo-300">Kinh điển phương Tây</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Phòng Thí Nghiệm Tư Duy</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchClassicLab('plato')" id="clab-btn-plato" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-paper dark:bg-amberAccent">1. Hang Động Plato</button>
+            <button onclick="switchClassicLab('trolley')" id="clab-btn-trolley" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10">2. Bài Toán Xe Điện</button>
+            <button onclick="switchClassicLab('theseus')" id="clab-btn-theseus" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10">3. Con Tàu Theseus</button>
+          </div>
+        </div>
+
+        <!-- Lab 1: Hang Động Plato -->
+        <div id="clab-plato" class="clab-panel grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <svg viewBox="0 0 600 320" class="w-full h-auto rounded-2xl border border-ink/10 bg-ink">
+              <rect width="600" height="320" fill="#1F1B1A" />
+              <g id="plato-sunlight" style="opacity:0.12; transition:opacity 0.5s;">
+                <rect x="430" y="0" width="170" height="320" fill="#7DD3FC" />
+                <circle cx="535" cy="65" r="35" fill="#FDE047" />
+              </g>
+              <path d="M0 0 H145 L120 320 H0 Z" fill="#2E2927" />
+              <g id="plato-shadows" style="opacity:1; transition:opacity 0.5s;">
+                <ellipse cx="68" cy="155" rx="30" ry="40" fill="#0F0D0C" />
+                <text x="68" y="235" text-anchor="middle" fill="#FAF6EE" opacity="0.6" font-size="12">Bóng ảo ảnh</text>
+              </g>
+              <g id="plato-person" transform="translate(210, 200)" style="transition:transform 0.6s;">
+                <circle cx="0" cy="-24" r="14" fill="#E9B44C" />
+                <path d="M-14 28 C-14 -4 14 -4 14 28 Z" fill="#4338CA" />
+              </g>
+              <g id="plato-fire" style="opacity:0.3; transition:opacity 0.5s;">
+                <path d="M345 245 C325 230 328 198 345 178 C362 198 365 230 345 245 Z" fill="#C2410C" />
+                <path d="M345 242 C335 232 336 212 345 200 C354 212 355 232 345 242 Z" fill="#FDE047" />
+              </g>
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-4">
+            <h3 id="plato-title" class="text-xl font-extrabold">Giai đoạn 1: Tin vào những cái bóng</h3>
+            <p id="plato-desc" class="text-sm opacity-80 leading-relaxed">Người bị xích chỉ thấy cái bóng trên vách hang và tưởng đó là toàn bộ sự thật.</p>
+            <input type="range" min="1" max="3" value="1" class="custom-slider" oninput="updatePlatoLab(this.value)" />
+            <div class="flex justify-between text-xs font-bold opacity-70">
+              <span>1. Bóng tối</span><span>2. Ngọn lửa</span><span>3. Ánh mặt trời</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 2: Xe Điện -->
+        <div id="clab-trolley" class="clab-panel hidden grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <svg viewBox="0 0 600 280" class="w-full h-auto rounded-2xl border border-ink/10 bg-[#EFE9DA]">
+              <line x1="20" y1="175" x2="580" y2="175" stroke="#1A1D2E" stroke-width="5" stroke-dasharray="12 6" />
+              <path d="M220 175 Q280 175 330 100 L580 100" fill="none" stroke="#1A1D2E" stroke-width="5" stroke-dasharray="12 6" />
+              <circle cx="470" cy="88" r="10" fill="#4338CA" /><text x="470" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#4338CA">1 người</text>
+              <g fill="#C2410C">
+                <circle cx="420" cy="162" r="8" /><circle cx="442" cy="162" r="8" /><circle cx="464" cy="162" r="8" /><circle cx="486" cy="162" r="8" /><circle cx="508" cy="162" r="8" />
+              </g>
+              <text x="464" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#C2410C">5 người</text>
+              <g id="trolley-car" transform="translate(40, 134)">
+                <rect width="84" height="36" rx="8" fill="#D97706" stroke="#1A1D2E" stroke-width="2" />
+                <circle cx="20" cy="38" r="7" fill="#1A1D2E" /><circle cx="64" cy="38" r="7" fill="#1A1D2E" />
+              </g>
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-xl font-extrabold">Bài Toán Xe Điện</h3>
+            <p class="text-sm opacity-80">Chọn cứu 5 người (Vị lợi - Mill) hay không trực tiếp hy sinh 1 người vô tội (Bổn phận - Kant)?</p>
+            <div class="flex gap-2">
+              <button onclick="runClassicTrolley('pull')" class="flex-1 py-2.5 rounded-xl bg-indigoAccent text-white text-xs font-bold">Gạt cần (1 người)</button>
+              <button onclick="runClassicTrolley('stay')" class="flex-1 py-2.5 rounded-xl bg-terracotta text-white text-xs font-bold">Không gạt (5 người)</button>
+            </div>
+            <p id="trolley-result" class="text-xs sm:text-sm p-3 rounded-xl bg-paperDark dark:bg-nightBg hidden"></p>
+          </div>
+        </div>
+
+        <!-- Lab 3: Con Tàu Theseus -->
+        <div id="clab-theseus" class="clab-panel hidden grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <svg viewBox="0 0 600 280" class="w-full h-auto rounded-2xl border border-ink/10 bg-[#DCEEF5]">
+              <path d="M0 215 Q75 198 150 215 T300 215 T450 215 T600 215 V280 H0 Z" fill="#0F766E" opacity="0.75" />
+              <rect id="th-mast" x="294" y="55" width="12" height="135" fill="#7C5A43" />
+              <path id="th-sail" d="M225 75 Q300 105 375 75 L365 160 Q300 175 235 160 Z" fill="#E8DCC4" stroke="#1A1D2E" stroke-width="2" />
+              <path id="th-hull" d="M150 180 L450 180 L415 225 L185 225 Z" fill="#8B5E3C" stroke="#1A1D2E" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-xl font-extrabold">Con Tàu Theseus</h3>
+            <p class="text-sm opacity-80">Nếu thay mới 100% ván gỗ, đó có còn là con tàu ban đầu không?</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleTheseus('sail')" class="px-3 py-2 rounded-xl bg-paperDark dark:bg-white/10 text-xs font-bold">Đổi Buồm</button>
+              <button onclick="toggleTheseus('mast')" class="px-3 py-2 rounded-xl bg-paperDark dark:bg-white/10 text-xs font-bold">Đổi Cột</button>
+              <button onclick="toggleTheseus('hull')" class="px-3 py-2 rounded-xl bg-paperDark dark:bg-white/10 text-xs font-bold">Đổi Thân</button>
+            </div>
+            <p id="theseus-msg" class="text-xs sm:text-sm font-semibold text-tealAccent dark:text-emerald-300">Đã thay: 0/3 bộ phận.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bộ 8 Thẻ Lật 3D -->
+      <div class="space-y-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-tealAccent dark:text-emerald-300">Nhấn để lật thẻ</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Bộ 8 Thẻ Lật 3D — Quy Luật & Nghịch Lý</h2>
+        </div>
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL CHI TIẾT CHỦ ĐỀ KHO KIẾN THỨC ==================== -->
+  <div id="topic-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-ink/70 backdrop-blur-sm">
+    <div class="bg-paper dark:bg-nightCard border-2 border-ink/15 dark:border-white/15 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative p-5 sm:p-7 space-y-4">
+      <button onclick="closeTopicModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-paperDark dark:bg-white/10 font-bold hover:bg-terracotta hover:text-white transition-colors">✕</button>
+      <div id="topic-modal-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 bg-ink dark:bg-amberAccent text-paper px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 pointer-events-none">
+    <span>✨</span>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT TOÀN BỘ ỨNG DỤNG ==================== -->
+  <script>
+    // =========================================================================
+    // 1. TRẠNG THÁI, LOCALSTORAGE, XP & CẤP BẬC
+    // =========================================================================
+    const STORAGE_KEY = 'triet_me_bien_chung_v2';
+    let appState = {
+      xp: 0,
+      discoveredScenarios: [],
+      quizAnsweredScenarios: [],
+      readTopics: [],
+      flippedCards: [],
+      darkMode: false,
+    };
+
+    const RANKS = [
+      { min: 0, name: 'Tân Sinh Viên' },
+      { min: 60, name: 'Người Quan Sát' },
+      { min: 150, name: 'Nhà Biện Chứng' },
+      { min: 280, name: 'Triết Gia Thực Tiễn' },
+      { min: 450, name: 'Bậc Thầy Minh Triết' },
+    ];
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
+      } catch (e) {}
+      if (appState.darkMode) document.documentElement.classList.add('dark');
+      updateThemeIcon();
+      updateHeaderAndProgress();
+    }
+
+    function saveAppState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      updateHeaderAndProgress();
+    }
+
+    function addXP(amount, msg) {
+      appState.xp += amount;
+      saveAppState();
+      showToast(`${msg} (+${amount} XP)`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => el.classList.add('translate-y-24', 'opacity-0'), 2800);
+    }
+
+    function getRank(xp) {
+      let current = RANKS[0].name;
+      for (const r of RANKS) if (xp >= r.min) current = r.name;
+      return current;
+    }
+
+    function updateHeaderAndProgress() {
+      document.getElementById('header-xp').textContent = appState.xp;
+      document.getElementById('header-rank').textContent = getRank(appState.xp);
+      const count = appState.discoveredScenarios.length;
+      document.getElementById('room-progress-count').textContent = count;
+      document.getElementById('log-count').textContent = count;
+      document.getElementById('room-progress-bar').style.width = Math.max(3, Math.round((count / 16) * 100)) + '%';
+      renderDiscoveryLog();
+    }
+
+    function toggleDarkMode() {
+      appState.darkMode = !appState.darkMode;
+      document.documentElement.classList.toggle('dark', appState.darkMode);
+      updateThemeIcon();
+      saveAppState();
+    }
+
+    function updateThemeIcon() {
+      document.getElementById('theme-icon').textContent = appState.darkMode ? '☀️' : '🌙';
+    }
+
+    // Chuyển 4 Tab chính
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.main-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-ink text-paper dark:bg-amberAccent dark:text-ink shadow-sm transition-all'
+          : 'nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold opacity-75 hover:opacity-100 hover:bg-paperDark dark:hover:bg-white/10 transition-all';
+      });
+    }
+
+    // =========================================================================
+    // 2. DỮ LIỆU 16 KỊCH BẢN CĂN PHÒNG BIỆN CHỨNG
+    // =========================================================================
+    const SCENARIOS = {
+      luong_chat: {
+        id: 'luong_chat',
+        title: 'Quy luật Lượng – Chất',
+        badge: 'Phép biện chứng duy vật',
+        actionDesc: 'Bạn vừa đặt Cốc Nước lên Bếp Đun!',
+        summary: 'Khi nhiệt độ (Lượng) tăng dần trong khoảng 0°C–100°C (Độ), nước vẫn là thể lỏng. Đạt đúng 100°C (Điểm nút), nước thực hiện Bước nhảy hóa hơi (Chất mới).',
+        theory: 'Tích lũy đủ về Lượng dẫn tới thay đổi về Chất. Liên hệ: "Có công mài sắt, có ngày nên kim". Ý nghĩa: Chống bệnh chủ quan nóng vội (đốt cháy giai đoạn) và chống bảo thủ trì trệ (không dám thực hiện bước nhảy khi đã đủ điều kiện).',
+        miniQuiz: { q: 'Trong ví dụ đun nước, mốc 100°C được gọi là gì?', opts: ['Độ', 'Điểm nút', 'Bước nhảy'], ans: 1 },
+        customWidget: 'stove'
+      },
+      vat_chat: {
+        id: 'vat_chat',
+        title: 'Vật chất (Lênin) vs Vật thể cụ thể',
+        badge: 'Duy vật biện chứng',
+        actionDesc: 'Bạn đang quan sát riêng Cốc Nước!',
+        summary: 'Nước chỉ là một dạng vật chất cụ thể, hữu hạn. Không được đồng nhất phạm trù Vật chất triết học (vô hạn, thực tại khách quan) với một vật thể cụ thể như nước!',
+        theory: 'Định nghĩa của Lênin: "Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh, và tồn tại không lệ thuộc vào cảm giác."',
+        miniQuiz: { q: 'Nói "Vật chất chính là nước" là Đúng hay Sai?', opts: ['Đúng', 'Sai — đó là đồng nhất vật chất với vật thể cụ thể'], ans: 1 }
+      },
+      phu_dinh: {
+        id: 'phu_dinh',
+        title: 'Phủ định của phủ định & Sự phát triển',
+        badge: 'Phép biện chứng duy vật',
+        actionDesc: 'Bạn đặt Chậu Hạt ra Bậu Cửa Sổ Đầy Nắng!',
+        summary: 'Hạt giống → Cây non (Phủ định lần 1) → Cây ra hoa kết nhiều hạt mới (Phủ định lần 2). Sự phát triển đi theo đường xoáy ốc: dường như quay lại điểm cũ nhưng ở trình độ cao hơn!',
+        theory: 'Phủ định biện chứng có tính khách quan và tính kế thừa (giữ lại tinh hoa cái cũ). Nguyên lý phát triển đòi hỏi luôn ủng hộ cái mới tiến bộ, chống tư tưởng bảo thủ, định kiến.',
+        miniQuiz: { q: 'Hình tượng mô tả khuynh hướng của Quy luật Phủ định của phủ định là gì?', opts: ['Đường tròn khép kín', 'Đường xoáy ốc đi lên'], ans: 1 },
+        customWidget: 'plant'
+      },
+      lien_he: {
+        id: 'lien_he',
+        title: 'Mối liên hệ phổ biến & Quan điểm toàn diện',
+        badge: 'Phép biện chứng duy vật',
+        actionDesc: 'Bạn đặt Chậu Cây vào Góc Tối Cô Lập — cây héo rũ đi!',
+        summary: 'Không có sự vật nào tồn tại cô lập tuyệt đối. Cái cây liên hệ khách quan với ánh sáng, nước, không khí; tách khỏi các mối liên hệ đó, sự sống bị đe dọa.',
+        theory: 'Quan điểm toàn diện yêu cầu xem xét sự vật trong nhiều mối liên hệ, nhưng phải có trọng tâm, trọng điểm; kiên quyết chống tư duy siêu hình (phiến diện), chiết trung và ngụy biện.',
+        miniQuiz: { q: 'Quan điểm toàn diện đối lập trực tiếp với lối tư duy nào?', opts: ['Phiến diện, siêu hình', 'Lịch sử - cụ thể'], ans: 0 }
+      },
+      llsx: {
+        id: 'llsx',
+        title: 'Sản xuất vật chất & Lực lượng sản xuất',
+        badge: 'Duy vật lịch sử',
+        actionDesc: 'Bạn An đang sử dụng Bộ Công Cụ & Laptop trên Bàn Sản Xuất!',
+        summary: 'Sản xuất vật chất là nền tảng tồn tại và phát triển của xã hội. Trong LLSX (Người lao động + Tư liệu sản xuất), Người lao động là yếu tố quan trọng nhất, và ngày nay Khoa học công nghệ là LLSX trực tiếp.',
+        theory: 'Công cụ lao động là yếu tố động nhất, cách mạng nhất của tư liệu lao động. Nâng cao trình độ người lao động và ứng dụng KH-CN là chìa khóa phát triển đất nước.',
+        miniQuiz: { q: 'Trong Lực lượng sản xuất, yếu tố nào giữ vai trò quan trọng nhất?', opts: ['Công cụ lao động', 'Người lao động'], ans: 1 }
+      },
+      dong_vat: {
+        id: 'dong_vat',
+        title: 'Nguồn gốc Ý thức — Động vật KHÔNG có ý thức người',
+        badge: 'Duy vật biện chứng',
+        actionDesc: 'Mèo Miu nhảy lên Bàn Công Cụ nhưng chỉ nằm ngủ hoặc cào nhẹ!',
+        summary: 'Động vật bậc cao chỉ có tâm lý loài và bản năng sinh học, KHÔNG có ý thức giống con người.',
+        theory: 'Ý thức con người hình thành từ 2 nguồn gốc: Tự nhiên (bộ não người + thế giới khách quan) và Xã hội (Lao động chế tạo công cụ + Ngôn ngữ giao tiếp — đây là nguồn gốc trực tiếp, quyết định).',
+        miniQuiz: { q: 'Nguồn gốc xã hội trực tiếp quyết định sự ra đời của ý thức là gì?', opts: ['Bản năng sinh tồn', 'Lao động và Ngôn ngữ'], ans: 1 }
+      },
+      ban_chat_nguoi: {
+        id: 'ban_chat_nguoi',
+        title: 'Bản chất con người theo C. Mác',
+        badge: 'Duy vật lịch sử',
+        actionDesc: 'Bạn An gặp gỡ, bắt tay hợp tác cùng Bạn Bình!',
+        summary: '"Trong tính hiện thực của nó, bản chất con người là tổng hòa những quan hệ xã hội." Con người là thực thể thống nhất giữa mặt sinh học và mặt xã hội.',
+        theory: 'Không có con người trừu tượng thoát ly hoàn cảnh lịch sử. Muốn giải phóng con người phải cải tạo các quan hệ xã hội, xây dựng môi trường sống nhân văn.',
+        miniQuiz: { q: 'Theo C. Mác, bản chất con người trong tính hiện thực là gì?', opts: ['Bản năng tự nhiên bất biến', 'Tổng hòa những quan hệ xã hội'], ans: 1 }
+      },
+      co_lap_nguoi: {
+        id: 'co_lap_nguoi',
+        title: 'Con người không thể tách rời xã hội',
+        badge: 'Duy vật lịch sử',
+        actionDesc: 'Bạn đưa Bạn An vào Góc Tối Cô Lập một mình!',
+        summary: 'Tách rời khỏi cộng đồng, ngôn ngữ và hoạt động thực tiễn xã hội, nhân cách và năng lực người không thể hình thành trọn vẹn.',
+        theory: 'Cá nhân chỉ phát triển toàn diện trong tập thể và các mối quan hệ xã hội tiến bộ. Con người vừa là sản phẩm, vừa là chủ thể sáng tạo ra lịch sử.',
+        miniQuiz: { q: 'Nhân cách con người hình thành chủ yếu nhờ đâu?', opts: ['Sống cô lập hoàn toàn', 'Thông qua quan hệ xã hội và thực tiễn'], ans: 1 }
+      },
+      lanh_tu: {
+        id: 'lanh_tu',
+        title: 'Quần chúng nhân dân & Cá nhân Lãnh tụ',
+        badge: 'Duy vật lịch sử',
+        actionDesc: 'Chị Minh (Lãnh tụ) kết nối định hướng cùng Bạn An & Bạn Bình (Quần chúng)!',
+        summary: 'Quần chúng nhân dân là chủ thể sáng tạo chân chính ra lịch sử ("Chở thuyền cũng là dân, lật thuyền cũng là dân"). Lãnh tụ nắm bắt xu thế, định hướng chiến lược và tổ chức lực lượng.',
+        theory: 'Bài học phương pháp luận: "Lấy dân làm gốc", chống sùng bái cá nhân nhưng cũng không phủ nhận vai trò dẫn dắt kiệt xuất của lãnh tụ.',
+        miniQuiz: { q: 'Ai là lực lượng sáng tạo chân chính, quyết định sự phát triển lịch sử?', opts: ['Quần chúng nhân dân', 'Chỉ riêng các cá nhân lãnh tụ'], ans: 0 }
+      },
+      nhan_thuc: {
+        id: 'nhan_thuc',
+        title: 'Con đường biện chứng của Nhận thức & Chân lý',
+        badge: 'Lý luận nhận thức',
+        actionDesc: 'Bạn An quan sát và nghiên cứu Quả Cam!',
+        summary: 'Lênin chỉ rõ: Từ trực quan sinh động (cảm giác, tri giác, biểu tượng) → Tư duy trừu tượng (khái niệm, phán đoán, suy luận) → Thực tiễn kiểm nghiệm.',
+        theory: 'Chân lý có tính khách quan, tính tuyệt đối/tương đối và tính cụ thể. Thực tiễn là cơ sở, động lực, mục đích của nhận thức và là TIÊU CHUẨN duy nhất kiểm nghiệm chân lý.',
+        miniQuiz: { q: 'Tiêu chuẩn để kiểm nghiệm chân lý là gì?', opts: ['Số đông đồng ý', 'Thực tiễn'], ans: 1 },
+        customWidget: 'cognition'
+      },
+      rieng_chung: {
+        id: 'rieng_chung',
+        title: 'Cái riêng – Cái chung – Cái đơn nhất',
+        badge: 'Các cặp phạm trù',
+        actionDesc: 'Bạn đặt Ghế Gỗ cạnh Ghế Nhựa — hiện công thức R = C + ĐN!',
+        summary: 'Ghế Gỗ và Ghế Nhựa là 2 Cái riêng; thuộc tính dùng để ngồi có mặt ghế & chân là Cái chung; vân gỗ tự nhiên hay vết xước độc bản là Cái đơn nhất.',
+        theory: 'Cái chung chỉ tồn tại trong cái riêng, thông qua cái riêng mà biểu hiện sự tồn tại của mình. Trong thực tiễn cần vận dụng cái chung một cách linh hoạt vào từng hoàn cảnh riêng.',
+        miniQuiz: { q: 'Thuộc tính lặp lại ở cả Ghế Gỗ và Ghế Nhựa gọi là gì?', opts: ['Cái đơn nhất', 'Cái chung'], ans: 1 }
+      },
+      nguyen_nhan: {
+        id: 'nguyen_nhan',
+        title: 'Nguyên nhân – Điều kiện – Nguyên cớ',
+        badge: 'Các cặp phạm trù',
+        actionDesc: 'Đèn Bàn kết nối Ổ Điện bật sáng (dù Mèo Miu kêu ngay lúc đó)!',
+        summary: 'Dòng điện chạy qua mạch kín là NGUYÊN NHÂN; bóng đèn còn tốt là ĐIỀU KIỆN; tiếng mèo kêu đúng lúc đèn sáng chỉ là NGUYÊN CỚ ngẫu nhiên bề ngoài — tuyệt đối không được đồng nhất!',
+        theory: 'Đồng thời hiện tượng điện năng chuyển hóa thành quang năng minh họa cho Định luật Bảo toàn & Chuyển hóa năng lượng — 1 trong 3 tiền đề KHTN của Triết học Mác.',
+        miniQuiz: { q: 'Tiếng mèo kêu ngay lúc đèn bật sáng được gọi là gì?', opts: ['Nguyên nhân', 'Nguyên cớ ngẫu nhiên'], ans: 1 }
+      },
+      duy_y_chi: {
+        id: 'duy_y_chi',
+        title: 'Vật chất quyết định Ý thức — Chống duy ý chí',
+        badge: 'Duy vật biện chứng',
+        actionDesc: 'Bạn cố kéo Tủ Sách Nặng bay lơ lửng lên trần nhà — BÍP! Trọng lực kéo nó rơi xuống!',
+        summary: 'Vật chất có trước và quyết định ý thức. Ý muốn chủ quan không thể tự ý xóa bỏ quy luật khách quan (như trọng lực).',
+        theory: 'Nguyên tắc phương pháp luận: Tôn trọng khách quan, xuất phát từ thực tế khách quan, kiên quyết chống bệnh chủ quan duy ý chí, đồng thời phát huy tính năng động sáng tạo.',
+        miniQuiz: { q: 'Làm trái quy luật khách quan theo ý muốn chủ quan gọi là bệnh gì?', opts: ['Chủ quan duy ý chí', 'Kinh nghiệm chủ nghĩa'], ans: 0 }
+      },
+      y_thuc_sang_tao: {
+        id: 'y_thuc_sang_tao',
+        title: 'Tính năng động sáng tạo của Ý thức',
+        badge: 'Duy vật biện chứng',
+        actionDesc: 'Bạn An cầm Bảng Ý Tưởng kết hợp Công Cụ biến bản vẽ thành sản phẩm!',
+        summary: 'Ý thức là "hình ảnh chủ quan của thế giới khách quan". Tự thân ý thức không làm thay đổi thế giới, nhưng thông qua hoạt động thực tiễn, ý thức chỉ đạo con người cải tạo tự nhiên!',
+        theory: 'Cần phát huy tính tích cực, chủ động, sáng tạo của ý thức, trau dồi tri thức khoa học và chống tư tưởng thụ động, ỷ lại.',
+        miniQuiz: { q: 'Ý thức tác động trở lại thế giới vật chất thông qua con đường nào?', opts: ['Suy nghĩ trong đầu', 'Hoạt động thực tiễn của con người'], ans: 1 }
+      },
+      csht_kttt: {
+        id: 'csht_kttt',
+        title: 'Cơ sở hạ tầng & Kiến trúc thượng tầng',
+        badge: 'Duy vật lịch sử',
+        actionDesc: 'Bạn đang tương tác với Tầng Nền Móng Kinh Tế (CSHT) & Tường Luật - Văn Hóa (KTTT)!',
+        summary: 'LƯU Ý THI CỬ: CSHT KHÔNG PHẢI là điện, đường, trường, trạm! CSHT là toàn bộ các Quan hệ sản xuất hợp thành cơ cấu kinh tế. CSHT quyết định KTTT (Nhà nước, Pháp luật, Văn hóa), và KTTT tác động trở lại CSHT (thúc đẩy hoặc kìm hãm).',
+        theory: 'Tương tự, Tồn tại xã hội quyết định Ý thức xã hội, nhưng Ý thức xã hội có tính độc lập tương đối (thường lạc hậu hơn TTXH). Kinh tế quyết định Văn hóa.',
+        miniQuiz: { q: 'Cơ sở hạ tầng trong Triết học Mác - Lênin là gì?', opts: ['Điện, đường, trường, trạm', 'Toàn bộ các Quan hệ sản xuất hợp thành cơ cấu kinh tế'], ans: 1 },
+        customWidget: 'csht'
+      },
+      hinh_thai: {
+        id: 'hinh_thai',
+        title: '5 Hình thái KT-XH, Giai cấp, Nhà nước & CMXH',
+        badge: 'Duy vật lịch sử',
+        actionDesc: 'Bạn bước vào Cổng Thời Gian Lịch Sử!',
+        summary: 'Sự phát triển của 5 Hình thái KT-XH là quá trình lịch sử - tự nhiên. Giai cấp & Nhà nước ra đời khi có chế độ tư hữu TLSX và mâu thuẫn giai cấp không thể điều hòa.',
+        theory: 'Quy luật Mâu thuẫn (thống nhất & đấu tranh của các mặt đối lập) là nguồn gốc, động lực của sự phát triển. Phân biệt Cách mạng xã hội (thay đổi căn bản chế độ) với cải cách, đổi mới, đảo chính.',
+        miniQuiz: { q: 'Nguyên nhân sâu xa dẫn tới sự ra đời của Giai cấp và Nhà nước là gì?', opts: ['Chế độ tư hữu TLSX và mâu thuẫn giai cấp', 'Ý muốn của các vị vua'], ans: 0 },
+        customWidget: 'portal'
+      }
+    };
+
+    // =========================================================================
+    // 3. CÁC ĐỐI TƯỢNG KÉO THẢ TRONG CĂN PHÒNG
+    // =========================================================================
+    const INITIAL_ITEMS = [
+      { id: 'an', label: '👤 Bạn An', x: 325, y: 345, type: 'person' },
+      { id: 'binh', label: '👥 Bạn Bình', x: 445, y: 355, type: 'person' },
+      { id: 'minh', label: '⭐ Chị Minh', x: 545, y: 315, type: 'person' },
+      { id: 'cat', label: '🐱 Mèo Miu', x: 255, y: 410, type: 'animal' },
+      { id: 'water', label: '💧 Cốc Nước', x: 205, y: 330, type: 'obj' },
+      { id: 'plant', label: '🌱 Chậu Hạt', x: 355, y: 270, type: 'obj' },
+      { id: 'orange', label: '🍊 Quả Cam', x: 605, y: 395, type: 'obj' },
+      { id: 'lamp', label: '💡 Đèn Bàn', x: 265, y: 295, type: 'obj' },
+      { id: 'tools', label: '🛠️ Công Cụ', x: 735, y: 365, type: 'obj' },
+      { id: 'woodChair', label: '🪑 Ghế Gỗ', x: 390, y: 420, type: 'obj' },
+      { id: 'plasticChair', label: '🪑 Ghế Nhựa', x: 515, y: 420, type: 'obj' },
+      { id: 'bookshelf', label: '📚 Tủ Sách', x: 635, y: 295, type: 'obj' },
+      { id: 'plan', label: '📜 Ý Tưởng', x: 815, y: 365, type: 'obj' },
+    ];
+
+    let roomItems = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+    let plantStage = 0; // 0: hạt, 1: cây non, 2: ra hoa kết hạt
+    let waterTemp = 25;
+    let lampOn = false;
+    let currentCSHT = 3; // 0: Nguyên thủy, 1: Phong kiến, 2: Tư bản, 3: XHCN
+    let selectedItemId = null;
+
+    function getItemSVG(item) {
+      switch (item.id) {
+        case 'an':
+          return `<circle cx="0" cy="-22" r="13" fill="#FDBA74" stroke="#1A1D2E" stroke-width="2"/><path d="M-15 16 C-15 -6 15 -6 15 16 Z" fill="#0F766E" stroke="#1A1D2E" stroke-width="2"/><circle cx="-4" cy="-23" r="1.8" fill="#1A1D2E"/><circle cx="4" cy="-23" r="1.8" fill="#1A1D2E"/><path d="M-4 -17 Q0 -14 4 -17" stroke="#1A1D2E" stroke-width="1.6" fill="none"/>`;
+        case 'binh':
+          return `<circle cx="0" cy="-22" r="13" fill="#FDE68A" stroke="#1A1D2E" stroke-width="2"/><path d="M-15 16 C-15 -6 15 -6 15 16 Z" fill="#4338CA" stroke="#1A1D2E" stroke-width="2"/><circle cx="-4" cy="-23" r="1.8" fill="#1A1D2E"/><circle cx="4" cy="-23" r="1.8" fill="#1A1D2E"/><path d="M-4 -17 Q0 -14 4 -17" stroke="#1A1D2E" stroke-width="1.6" fill="none"/>`;
+        case 'minh':
+          return `<circle cx="0" cy="-22" r="13" fill="#FED7AA" stroke="#1A1D2E" stroke-width="2"/><path d="M-16 16 C-16 -6 16 -6 16 16 Z" fill="#C2410C" stroke="#1A1D2E" stroke-width="2"/><polygon points="0,-43 3,-36 10,-36 5,-32 7,-25 0,-29 -7,-25 -5,-32 -10,-36 -3,-36" fill="#FDE047" stroke="#B45309" stroke-width="1"/><circle cx="-4" cy="-23" r="1.8" fill="#1A1D2E"/><circle cx="4" cy="-23" r="1.8" fill="#1A1D2E"/>`;
+        case 'cat':
+          return `<ellipse cx="0" cy="2" rx="16" ry="11" fill="#F59E0B" stroke="#1A1D2E" stroke-width="2"/><circle cx="-10" cy="-8" r="9" fill="#F59E0B" stroke="#1A1D2E" stroke-width="2"/><polygon points="-17,-14 -14,-23 -8,-16" fill="#F59E0B" stroke="#1A1D2E" stroke-width="1.5"/><polygon points="-3,-16 -6,-23 -11,-14" fill="#F59E0B" stroke="#1A1D2E" stroke-width="1.5"/><circle cx="-13" cy="-9" r="1.5" fill="#1A1D2E"/><circle cx="-7" cy="-9" r="1.5" fill="#1A1D2E"/>`;
+        case 'water':
+          return `<path d="M-12 -14 L-9 14 H9 L12 -14 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><path d="M-10 -2 L-8 12 H8 L10 -2 Z" fill="#38BDF8"/>`;
+        case 'plant':
+          if (plantStage === 0) {
+            return `<path d="M-14 0 L-10 18 H10 L14 0 Z" fill="#B45309" stroke="#1A1D2E" stroke-width="2"/><circle cx="0" cy="-4" r="5" fill="#78350F"/><path d="M0 -4 Q6 -12 10 -8" stroke="#16A34A" stroke-width="2.5" fill="none"/>`;
+          } else if (plantStage === 1) {
+            return `<path d="M-14 0 L-10 18 H10 L14 0 Z" fill="#B45309" stroke="#1A1D2E" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="-22" stroke="#15803D" stroke-width="3.5"/><ellipse cx="-9" cy="-14" rx="8" ry="4" fill="#22C55E"/><ellipse cx="9" cy="-18" rx="8" ry="4" fill="#22C55E"/>`;
+          } else {
+            return `<path d="M-14 0 L-10 18 H10 L14 0 Z" fill="#B45309" stroke="#1A1D2E" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="-28" stroke="#15803D" stroke-width="4"/><ellipse cx="-11" cy="-14" rx="9" ry="5" fill="#22C55E"/><ellipse cx="11" cy="-16" rx="9" ry="5" fill="#22C55E"/><circle cx="0" cy="-30" r="8" fill="#FDE047" stroke="#C2410C" stroke-width="2"/><circle cx="-8" cy="-26" r="3" fill="#78350F"/><circle cx="8" cy="-26" r="3" fill="#78350F"/>`;
+          }
+        case 'orange':
+          return `<circle cx="0" cy="0" r="13" fill="#F97316" stroke="#9A3412" stroke-width="2"/><ellipse cx="4" cy="-13" rx="6" ry="3" fill="#16A34A"/>`;
+        case 'lamp':
+          return `<rect x="-10" y="10" width="20" height="6" rx="3" fill="#334155"/><line x1="0" y1="10" x2="0" y2="-8" stroke="#334155" stroke-width="3.5"/><polygon points="-14,-6 14,-6 9,-22 -9,-22" fill="${lampOn ? '#FDE047' : '#CBD5E1'}" stroke="#1A1D2E" stroke-width="2"/>`;
+        case 'tools':
+          return `<rect x="-18" y="-10" width="24" height="16" rx="3" fill="#334155" stroke="#1A1D2E" stroke-width="1.8"/><rect x="-15" y="-7" width="18" height="10" fill="#38BDF8"/><circle cx="13" cy="2" r="9" fill="#D97706" stroke="#1A1D2E" stroke-width="1.8"/><circle cx="13" cy="2" r="3" fill="#FAF6EE"/>`;
+        case 'woodChair':
+          return `<rect x="-12" y="-18" width="24" height="16" rx="3" fill="#92400E" stroke="#1A1D2E" stroke-width="1.8"/><rect x="-14" y="-2" width="28" height="6" rx="2" fill="#B45309" stroke="#1A1D2E" stroke-width="1.8"/><line x1="-10" y1="4" x2="-10" y2="18" stroke="#78350F" stroke-width="3.5"/><line x1="10" y1="4" x2="10" y2="18" stroke="#78350F" stroke-width="3.5"/>`;
+        case 'plasticChair':
+          return `<rect x="-12" y="-18" width="24" height="16" rx="4" fill="#0EA5E9" stroke="#1A1D2E" stroke-width="1.8"/><rect x="-14" y="-2" width="28" height="6" rx="2" fill="#38BDF8" stroke="#1A1D2E" stroke-width="1.8"/><line x1="-10" y1="4" x2="-10" y2="18" stroke="#0284C7" stroke-width="3.5"/><line x1="10" y1="4" x2="10" y2="18" stroke="#0284C7" stroke-width="3.5"/>`;
+        case 'bookshelf':
+          return `<rect x="-18" y="-24" width="36" height="42" rx="4" fill="#78350F" stroke="#1A1D2E" stroke-width="2"/><rect x="-14" y="-19" width="8" height="14" fill="#EF4444"/><rect x="-4" y="-19" width="8" height="14" fill="#3B82F6"/><rect x="6" y="-19" width="8" height="14" fill="#10B981"/><rect x="-14" y="0" width="12" height="13" fill="#F59E0B"/><rect x="0" y="0" width="14" height="13" fill="#8B5CF6"/>`;
+        case 'plan':
+          return `<rect x="-15" y="-17" width="30" height="34" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><line x1="-9" y1="-8" x2="9" y2="-8" stroke="#92400E" stroke-width="2"/><line x1="-9" y1="0" x2="9" y2="0" stroke="#92400E" stroke-width="2"/><line x1="-9" y1="8" x2="4" y2="8" stroke="#92400E" stroke-width="2"/>`;
+        default: return '';
+      }
+    }
+
+    function renderRoomItems() {
+      const layer = document.getElementById('draggables-layer');
+      layer.innerHTML = roomItems.map(item => `
+        <g id="item-${item.id}" data-id="${item.id}" class="room-draggable ${selectedItemId === item.id ? 'is-selected' : ''}" transform="translate(${item.x}, ${item.y})">
+          <ellipse cx="0" cy="18" rx="18" ry="6" fill="#1A1D2E" opacity="0.18" />
+          ${getItemSVG(item)}
+          <rect x="-38" y="21" width="76" height="17" rx="8" fill="#FAF6EE" fill-opacity="0.92" stroke="#1A1D2E" stroke-opacity="0.18" />
+          <text x="0" y="33" text-anchor="middle" fill="#1A1D2E" font-size="10" font-weight="800">${item.label}</text>
+        </g>
+      `).join('');
+
+      // Gắn Pointer Events cho kéo thả mượt mà cả chuột & cảm ứng
+      layer.querySelectorAll('.room-draggable').forEach(el => {
+        el.addEventListener('pointerdown', onItemPointerDown);
+      });
+    }
+
+    // =========================================================================
+    // 4. LOGIC KÉO THẢ (POINTER EVENTS) + CHẠM CHỌN DỰ PHÒNG CHO ĐIỆN THOẠI
+    // =========================================================================
+    let dragState = null;
+
+    function getSVGCoords(evt) {
+      const svg = document.getElementById('philosophy-room-svg');
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function onItemPointerDown(evt) {
+      evt.preventDefault();
+      const id = evt.currentTarget.dataset.id;
+      const item = roomItems.find(i => i.id === id);
+      if (!item) return;
+
+      const coords = getSVGCoords(evt);
+      dragState = {
+        id,
+        item,
+        el: evt.currentTarget,
+        startX: coords.x,
+        startY: coords.y,
+        origX: item.x,
+        origY: item.y,
+        moved: false,
+      };
+      evt.currentTarget.classList.add('is-dragging');
+      evt.currentTarget.setPointerCapture(evt.pointerId);
+
+      // Đưa lên lớp trên cùng
+      evt.currentTarget.parentNode.appendChild(evt.currentTarget);
+
+      window.addEventListener('pointermove', onItemPointerMove);
+      window.addEventListener('pointerup', onItemPointerUp);
+    }
+
+    function onItemPointerMove(evt) {
+      if (!dragState) return;
+      const coords = getSVGCoords(evt);
+      const dx = coords.x - dragState.startX;
+      const dy = coords.y - dragState.startY;
+      if (Math.hypot(dx, dy) > 6) dragState.moved = true;
+
+      dragState.item.x = Math.max(35, Math.min(885, dragState.origX + dx));
+      dragState.item.y = Math.max(45, Math.min(445, dragState.origY + dy));
+      dragState.el.setAttribute('transform', `translate(${dragState.item.x}, ${dragState.item.y})`);
+    }
+
+    function onItemPointerUp(evt) {
+      if (!dragState) return;
+      dragState.el.classList.remove('is-dragging');
+      window.removeEventListener('pointermove', onItemPointerMove);
+      window.removeEventListener('pointerup', onItemPointerUp);
+
+      const { item, moved } = dragState;
+      dragState = null;
+
+      if (!moved) {
+        handleItemTap(item.id);
+      } else {
+        evaluateRoomInteractions(item);
+      }
+    }
+
+    // Chế độ Chạm chọn vật 1 -> Chạm vật 2 hoặc vùng 2 (rất tiện trên mobile)
+    function handleItemTap(id) {
+      const statusEl = document.getElementById('selection-status');
+      if (!selectedItemId) {
+        selectedItemId = id;
+        const it = roomItems.find(i => i.id === id);
+        statusEl.textContent = `Đã chọn: ${it.label} — chạm vật/vùng đích để kết hợp!`;
+        statusEl.classList.remove('hidden');
+        renderRoomItems();
+        // Nếu chạm riêng cốc nước -> hiện ngay kiến thức Vật chất vs Vật thể
+        if (id === 'water') triggerScenario('vat_chat');
+      } else if (selectedItemId === id) {
+        selectedItemId = null;
+        statusEl.classList.add('hidden');
+        renderRoomItems();
+      } else {
+        // Di chuyển vật 1 tới gần vật 2 rồi kích hoạt
+        const item1 = roomItems.find(i => i.id === selectedItemId);
+        const item2 = roomItems.find(i => i.id === id);
+        item1.x = Math.min(860, item2.x + 36);
+        item1.y = item2.y;
+        selectedItemId = null;
+        statusEl.classList.add('hidden');
+        renderRoomItems();
+        evaluateRoomInteractions(item1);
+      }
+    }
+
+    function handleZoneClick(zoneId) {
+      if (selectedItemId) {
+        const item = roomItems.find(i => i.id === selectedItemId);
+        const zoneTargets = {
+          stove: { x: 94, y: 365 },
+          window: { x: 277, y: 175 },
+          dark: { x: 78, y: 275 },
+          desk: { x: 740, y: 365 },
+          outlet: { x: 217, y: 255 },
+          portal: { x: 835, y: 165 },
+          csht: { x: 450, y: 440 },
+          kttt: { x: 555, y: 185 },
+        };
+        if (zoneTargets[zoneId]) {
+          item.x = zoneTargets[zoneId].x;
+          item.y = zoneTargets[zoneId].y;
+        }
+        selectedItemId = null;
+        document.getElementById('selection-status').classList.add('hidden');
+        renderRoomItems();
+        evaluateRoomInteractions(item);
+        return;
+      }
+
+      if (zoneId === 'csht') {
+        cycleCSHT();
+        triggerScenario('csht_kttt');
+      } else if (zoneId === 'kttt') {
+        triggerScenario('csht_kttt');
+      } else if (zoneId === 'portal') {
+        triggerScenario('hinh_thai');
+      }
+    }
+
+    // Kiểm tra khoảng cách để kích hoạt đúng trong 16 kịch bản
+    function dist(x1, y1, x2, y2) { return Math.hypot(x1 - x2, y1 - y2); }
+    function getItem(id) { return roomItems.find(i => i.id === id); }
+
+    function evaluateRoomInteractions(movedItem) {
+      const id = movedItem.id;
+      const { x, y } = movedItem;
+
+      // 13. Kéo Tủ Sách bay lên trần nhà (y < 140)
+      if (id === 'bookshelf' && y < 165) {
+        movedItem.y = 305;
+        renderRoomItems();
+        const el = document.getElementById('item-bookshelf');
+        if (el) el.classList.add('anim-shake');
+        triggerScenario('duy_y_chi');
+        return;
+      }
+
+      // 16. Cổng thời gian (góc phải trên)
+      if (dist(x, y, 835, 145) < 95) {
+        triggerScenario('hinh_thai');
+        return;
+      }
+
+      // 1. Cốc nước lên Bếp đun
+      if (id === 'water' && dist(x, y, 94, 385) < 90) {
+        document.getElementById('stove-burner').setAttribute('opacity', '0.9');
+        triggerScenario('luong_chat');
+        return;
+      }
+
+      // 3. Chậu hạt ra Bậu cửa sổ nắng
+      if (id === 'plant' && dist(x, y, 277, 165) < 105) {
+        if (plantStage === 0) plantStage = 1;
+        renderRoomItems();
+        triggerScenario('phu_dinh');
+        return;
+      }
+
+      // 4. Chậu cây vào Góc tối cô lập
+      if (id === 'plant' && dist(x, y, 78, 270) < 95) {
+        plantStage = 0;
+        renderRoomItems();
+        triggerScenario('lien_he');
+        return;
+      }
+
+      // 8. Bạn An vào Góc tối cô lập
+      if (id === 'an' && dist(x, y, 78, 270) < 95) {
+        triggerScenario('co_lap_nguoi');
+        return;
+      }
+
+      // 12. Đèn bàn lại gần Ổ điện
+      if (id === 'lamp' && dist(x, y, 217, 250) < 95) {
+        lampOn = true;
+        document.getElementById('fx-lamp-glow').setAttribute('opacity', '0.85');
+        renderRoomItems();
+        triggerScenario('nguyen_nhan');
+        return;
+      }
+
+      // 5. Bạn An đến Bàn Công Cụ / Laptop
+      const tools = getItem('tools');
+      if ((id === 'an' || id === 'tools') && (dist(getItem('an').x, getItem('an').y, tools.x, tools.y) < 90 || (id === 'an' && dist(x, y, 755, 375) < 105))) {
+        triggerScenario('llsx');
+        return;
+      }
+
+      // 6. Mèo Miu đến Bàn Công Cụ / Sách
+      if (id === 'cat' && (dist(x, y, tools.x, tools.y) < 100 || dist(x, y, 755, 375) < 110)) {
+        triggerScenario('dong_vat');
+        return;
+      }
+
+      // 9. Chị Minh (Lãnh tụ) đến gần Bạn An hoặc Bạn Bình
+      const an = getItem('an'), binh = getItem('binh'), minh = getItem('minh');
+      if ((id === 'minh' || id === 'an' || id === 'binh') && (dist(minh.x, minh.y, an.x, an.y) < 85 || dist(minh.x, minh.y, binh.x, binh.y) < 85)) {
+        triggerScenario('lanh_tu');
+        return;
+      }
+
+      // 7. Bạn An gần Bạn Bình
+      if ((id === 'an' || id === 'binh') && dist(an.x, an.y, binh.x, binh.y) < 85) {
+        const line = document.getElementById('fx-social-line');
+        line.setAttribute('x1', an.x); line.setAttribute('y1', an.y);
+        line.setAttribute('x2', binh.x); line.setAttribute('y2', binh.y);
+        line.setAttribute('opacity', '0.9');
+        triggerScenario('ban_chat_nguoi');
+        return;
+      }
+
+      // 10. Quả Cam đến Bạn An hoặc Bàn Thực Nghiệm
+      const orange = getItem('orange');
+      if ((id === 'orange' || id === 'an') && (dist(orange.x, orange.y, an.x, an.y) < 85 || (id === 'orange' && dist(x, y, 755, 375) < 105))) {
+        triggerScenario('nhan_thuc');
+        return;
+      }
+
+      // 11. Ghế Gỗ gần Ghế Nhựa
+      const wc = getItem('woodChair'), pc = getItem('plasticChair');
+      if ((id === 'woodChair' || id === 'plasticChair') && dist(wc.x, wc.y, pc.x, pc.y) < 90) {
+        triggerScenario('rieng_chung');
+        return;
+      }
+
+      // 14. Bảng Ý Tưởng đến Bạn An hoặc Công Cụ
+      const plan = getItem('plan');
+      if ((id === 'plan' || id === 'an') && (dist(plan.x, plan.y, an.x, an.y) < 90 || dist(plan.x, plan.y, tools.x, tools.y) < 85)) {
+        triggerScenario('y_thuc_sang_tao');
+        return;
+      }
+
+      // 2. Nhấc riêng Cốc Nước
+      if (id === 'water') {
+        triggerScenario('vat_chat');
+      }
+    }
+
+    // =========================================================================
+    // 5. HIỂN THỊ THẺ TRIẾT HỌC TRỰC QUAN & WIDGET TƯƠNG TÁC TRONG THẺ
+    // =========================================================================
+    function triggerScenario(scenarioId) {
+      const sc = SCENARIOS[scenarioId];
+      if (!sc) return;
+
+      if (!appState.discoveredScenarios.includes(scenarioId)) {
+        appState.discoveredScenarios.push(scenarioId);
+        addXP(20, `Khám phá: ${sc.title}`);
+      } else {
+        updateHeaderAndProgress();
+      }
+
+      renderPhilosophyCard(sc);
+    }
+
+    function renderPhilosophyCard(sc) {
+      const card = document.getElementById('philosophy-live-card');
+      let widgetHTML = '';
+
+      if (sc.customWidget === 'stove') {
+        widgetHTML = `
+          <div class="p-3 rounded-2xl bg-terracotta/10 border border-terracotta/25 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span>🔥 Điều chỉnh nhiệt độ bếp:</span>
+              <span id="widget-temp-val" class="text-terracotta">${waterTemp}°C</span>
+            </div>
+            <input type="range" min="0" max="100" value="${waterTemp}" class="custom-slider" oninput="updateWaterTemp(this.value)" />
+            <p id="widget-temp-note" class="text-[11px] font-semibold opacity-80">${waterTemp >= 100 ? '💨 Đạt Điểm nút 100°C! Thực hiện Bước nhảy hóa hơi!' : 'Đang tích lũy Lượng trong giới hạn Độ (0°C - 100°C)...'}</p>
+          </div>`;
+      } else if (sc.customWidget === 'plant') {
+        widgetHTML = `
+          <div class="p-3 rounded-2xl bg-tealAccent/10 border border-tealAccent/25 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold">🌱 Chu kỳ: ${['Hạt giống', 'Cây non (PĐ 1)', 'Ra hoa kết hạt (PĐ 2)'][plantStage]}</span>
+            <button onclick="waterPlantCycle()" class="px-3 py-1.5 rounded-xl bg-tealAccent text-white text-xs font-bold hover:opacity-90">💧 Tưới nước →</button>
+          </div>`;
+      } else if (sc.customWidget === 'cognition') {
+        widgetHTML = `
+          <div class="p-3 rounded-2xl bg-indigoAccent/10 border border-indigoAccent/25 space-y-2">
+            <span class="text-xs font-bold block">🍊 Chu trình nhận thức Quả Cam:</span>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+              <button onclick="showToast('Bước 1: Trực quan sinh động (mắt thấy màu cam, tay sờ vỏ nhám)')" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border border-indigoAccent/30">1. Trực quan</button>
+              <button onclick="showToast('Bước 2: Tư duy trừu tượng (khái niệm họ cam chanh, vitamin C)')" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border border-indigoAccent/30">2. Tư duy</button>
+              <button onclick="showToast('Bước 3: Thực tiễn (vắt nước uống kiểm chứng vị chua ngọt!)')" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border border-indigoAccent/30">3. Thực tiễn</button>
+            </div>
+          </div>`;
+      } else if (sc.customWidget === 'csht') {
+        widgetHTML = `
+          <div class="p-3 rounded-2xl bg-amberAccent/15 border border-amberAccent/35 space-y-2">
+            <span class="text-xs font-bold block">⚙️ Đổi hình thái Cơ sở hạ tầng (QHSX):</span>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+              <button onclick="setCSHT(0)" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border">1. Nguyên thủy</button>
+              <button onclick="setCSHT(1)" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border">2. Phong kiến</button>
+              <button onclick="setCSHT(2)" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border">3. Tư bản</button>
+              <button onclick="setCSHT(3)" class="p-1.5 rounded-lg bg-white dark:bg-nightBg border">4. XHCN</button>
+            </div>
+          </div>`;
+      }
+
+      const quizDone = appState.quizAnsweredScenarios.includes(sc.id);
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amberAccent/20 text-amberAccent">${sc.badge}</span>
+          <span class="text-[11px] font-bold text-tealAccent dark:text-emerald-300">✓ Đã kích hoạt</span>
+        </div>
+        <div>
+          <h3 class="text-xl font-extrabold leading-snug">${sc.title}</h3>
+          <p class="text-xs font-semibold text-terracotta dark:text-orange-300 mt-1">👉 ${sc.actionDesc}</p>
+        </div>
+        ${widgetHTML}
+        <div class="p-3.5 rounded-2xl bg-paperDark/70 dark:bg-nightBg/70 text-xs sm:text-sm leading-relaxed">
+          <strong>Giải thích trực quan:</strong> ${sc.summary}
+        </div>
+        <div class="text-xs leading-relaxed opacity-85 border-l-4 border-tealAccent pl-3">
+          <strong>Lý luận &amp; Phương pháp luận:</strong> ${sc.theory}
+        </div>
+        <div class="pt-2 border-t border-ink/10 dark:border-white/10 space-y-2">
+          <span class="text-xs font-extrabold block">⚡ Kiểm tra nhanh (+15 XP): ${sc.miniQuiz.q}</span>
+          <div class="flex flex-col gap-1.5">
+            ${sc.miniQuiz.opts.map((opt, idx) => `
+              <button onclick="answerMiniQuiz('${sc.id}', ${idx}, ${sc.miniQuiz.ans})" class="text-left px-3 py-2 rounded-xl text-xs font-semibold border border-ink/15 dark:border-white/15 hover:border-amberAccent hover:bg-amberAccent/10 transition-colors">
+                ${opt} ${quizDone && idx === sc.miniQuiz.ans ? ' ✓' : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDefaultPhilosophyCard() {
+      document.getElementById('philosophy-live-card').innerHTML = `
+        <div class="text-center py-6 space-y-3">
+          <div class="text-4xl anim-float">🏠✨</div>
+          <h3 class="text-xl font-extrabold">Chào mừng đến Căn Phòng Biện Chứng!</h3>
+          <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
+            Mỗi đồ vật và nhân vật trong căn phòng này đều ẩn chứa một quy luật Triết học Mác - Lênin. Hãy thử <strong>kéo Cốc Nước lên Bếp Đun</strong>, <strong>kéo Chậu Hạt ra Cửa Sổ</strong>, hoặc <strong>kéo Bạn An lại gần Bạn Bình</strong>!
+          </p>
+        </div>`;
+    }
+
+    function answerMiniQuiz(scId, chosen, correct) {
+      if (chosen === correct) {
+        if (!appState.quizAnsweredScenarios.includes(scId)) {
+          appState.quizAnsweredScenarios.push(scId);
+          addXP(15, 'Trả lời chính xác!');
+          renderPhilosophyCard(SCENARIOS[scId]);
+        } else {
+          showToast('Chính xác! Bạn đã nhận XP cho câu này rồi.');
+        }
+      } else {
+        showToast('Chưa đúng lắm, đọc kỹ lại phần lý luận ngay phía trên nhé!');
+      }
+    }
+
+    // Các hàm điều khiển widget trong phòng
+    function updateWaterTemp(val) {
+      waterTemp = Number(val);
+      document.getElementById('widget-temp-val').textContent = waterTemp + '°C';
+      document.getElementById('stove-temp-label').textContent = waterTemp + '°C' + (waterTemp >= 100 ? ' (SÔI!)' : '');
+      document.getElementById('fx-steam').setAttribute('opacity', waterTemp >= 100 ? '1' : '0');
+      const note = document.getElementById('widget-temp-note');
+      if (note) note.textContent = waterTemp >= 100 ? '💨 Đạt Điểm nút 100°C! Thực hiện Bước nhảy hóa hơi!' : 'Đang tích lũy Lượng trong giới hạn Độ (0°C - 100°C)...';
+    }
+
+    function waterPlantCycle() {
+      plantStage = (plantStage + 1) % 3;
+      renderRoomItems();
+      renderPhilosophyCard(SCENARIOS.phu_dinh);
+    }
+
+    const CSHT_MODES = [
+      { csht: 'Cộng sản nguyên thủy (Công hữu sơ khai, chưa có giai cấp)', law1: 'Chưa có Nhà nước', law2: 'Tập quán thị tộc', cul1: 'Tín ngưỡng tự nhiên', cul2: 'Bình đẳng nguyên thủy' },
+      { csht: 'Phong kiến (Địa chủ sở hữu ruộng đất, bóc lột địa tô)', law1: 'Nhà nước Quân chủ', law2: 'Pháp luật bảo vệ vua quan', cul1: 'Lễ giáo phong kiến', cul2: 'Tư tưởng đẳng cấp' },
+      { csht: 'Tư bản chủ nghĩa (Tư hữu tư bản về TLSX)', law1: 'Nhà nước Tư sản', law2: 'Bảo vệ sở hữu tư nhân', cul1: 'Đề cao cá nhân', cul2: 'Kinh tế thị trường' },
+      { csht: 'Xã hội chủ nghĩa (Công hữu TLSX chủ yếu • Hợp tác)', law1: 'Nhà nước của dân,', law2: 'do dân, vì dân', cul1: 'Nhân văn, tiến bộ,', cul2: 'đậm đà bản sắc' },
+    ];
+
+    function setCSHT(idx) {
+      currentCSHT = idx;
+      const m = CSHT_MODES[idx];
+      document.getElementById('csht-status-text').textContent = 'Hình thái hiện tại: ' + m.csht;
+      document.getElementById('kttt-law-text').textContent = m.law1;
+      document.getElementById('kttt-law-text2').textContent = m.law2;
+      document.getElementById('kttt-culture-text').textContent = m.cul1;
+      document.getElementById('kttt-culture-text2').textContent = m.cul2;
+      showToast('CSHT thay đổi → KTTT trên tường biến đổi theo!');
+    }
+
+    function cycleCSHT() {
+      setCSHT((currentCSHT + 1) % CSHT_MODES.length);
+    }
+
+    // Chips gợi ý nhiệm vụ
+    const MISSIONS = [
+      { label: '💧 Nước → 🔥 Bếp', highlight: ['item-water', 'zone-stove'] },
+      { label: '🌱 Cây → ☀️ Nắng', highlight: ['item-plant', 'zone-window'] },
+      { label: '🌱 Cây → 🌑 Góc tối', highlight: ['item-plant', 'zone-dark'] },
+      { label: '👤 An → 🛠️ Công cụ', highlight: ['item-an', 'item-tools'] },
+      { label: '🐱 Mèo → 🛠️ Công cụ', highlight: ['item-cat', 'item-tools'] },
+      { label: '👤 An ↔ 👥 Bình', highlight: ['item-an', 'item-binh'] },
+      { label: '⭐ Minh → 👥 Nhóm', highlight: ['item-minh', 'item-binh'] },
+      { label: '🍊 Cam → 👤 An', highlight: ['item-orange', 'item-an'] },
+      { label: '🪑 Ghế Gỗ ↔ Nhựa', highlight: ['item-woodChair', 'item-plasticChair'] },
+      { label: '💡 Đèn → ⚡ Ổ điện', highlight: ['item-lamp', 'zone-outlet'] },
+      { label: '📚 Tủ sách → Trần', highlight: ['item-bookshelf'] },
+      { label: '⚙️ Đổi QHSX', highlight: ['zone-csht', 'zone-kttt'] },
+    ];
+
+    function renderMissionChips() {
+      document.getElementById('mission-chips').innerHTML = MISSIONS.map((m, i) => `
+        <button onclick="highlightMission(${i})" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-paperDark dark:bg-white/10 hover:bg-amberAccent/25 border border-ink/10 dark:border-white/10 transition-colors">
+          ${m.label}
+        </button>
+      `).join('');
+    }
+
+    function highlightMission(idx) {
+      document.querySelectorAll('.anim-highlight').forEach(el => el.classList.remove('anim-highlight'));
+      MISSIONS[idx].highlight.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('anim-highlight');
+      });
+      showToast(`Hãy thử kéo: ${MISSIONS[idx].label}`);
+      setTimeout(() => document.querySelectorAll('.anim-highlight').forEach(el => el.classList.remove('anim-highlight')), 4000);
+    }
+
+    function renderDiscoveryLog() {
+      const box = document.getElementById('discovery-log');
+      if (appState.discoveredScenarios.length === 0) return;
+      box.innerHTML = appState.discoveredScenarios.map(id => `
+        <button onclick="renderPhilosophyCard(SCENARIOS['${id}'])" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-tealAccent/15 text-tealAccent dark:text-emerald-300 hover:bg-tealAccent/25">
+          ✓ ${SCENARIOS[id].title}
+        </button>
+      `).join('');
+    }
+
+    function resetRoomPositions() {
+      roomItems = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+      plantStage = 0; waterTemp = 25; lampOn = false; selectedItemId = null;
+      document.getElementById('fx-lamp-glow').setAttribute('opacity', '0');
+      document.getElementById('fx-steam').setAttribute('opacity', '0');
+      document.getElementById('fx-social-line').setAttribute('opacity', '0');
+      document.getElementById('stove-burner').setAttribute('opacity', '0.35');
+      document.getElementById('stove-temp-label').textContent = '25°C (Đặt nước lên)';
+      renderRoomItems();
+      showToast('Đã đặt lại vị trí các đồ vật trong phòng!');
+    }
+
+    // =========================================================================
+    // 6. KHO KIẾN THỨC MÁC - LÊNIN (15 CHỦ ĐỀ CỐT LÕI)
+    // =========================================================================
+    const LIBRARY_TOPICS = [
+      { id: 1, cat: 'dvbc', title: '1. Sự ra đời của Triết học Mác', scenario: 'nguyen_nhan', short: 'Tất yếu lịch sử: Tiền đề KT-XH, Lý luận (Đức-Anh-Pháp) & 3 phát minh KHTN.', y1: 'Tiền đề lý luận: Triết học cổ điển Đức (Hêghen, Phơbách), Kinh tế chính trị học cổ điển Anh, CNXH không tưởng Pháp.', y2: '3 phát minh KHTN: Định luật bảo toàn và chuyển hóa năng lượng, Học thuyết tế bào, Học thuyết tiến hóa của Đácuyn.', ppl: 'Tạo ra bước ngoặt cách mạng: thống nhất chủ nghĩa duy vật và phép biện chứng, gắn lý luận với thực tiễn.' },
+      { id: 2, cat: 'dvbc', title: '2. Vai trò của Triết học Mác - Lênin', scenario: 'y_thuc_sang_tao', short: 'Chức năng Thế giới quan duy vật biện chứng & Phương pháp luận khoa học.', y1: 'Thế giới quan: Giúp con người nhận thức đúng đắn bản chất thế giới và vị trí của mình trong thế giới.', y2: 'Phương pháp luận: Định hướng cách thức nhận thức và hoạt động thực tiễn hiệu quả, tránh mù quáng.', ppl: 'Là kim chỉ nam cho hành động, không phải giáo điều cứng nhắc.' },
+      { id: 3, cat: 'dvbc', title: '3. Vật chất, Ý thức & Mối quan hệ', scenario: 'duy_y_chi', short: 'Định nghĩa Vật chất của Lênin, nguồn gốc ý thức & nguyên tắc tôn trọng khách quan.', y1: 'Vật chất là thực tại khách quan, tồn tại độc lập với ý thức. Vật chất quyết định nguồn gốc, nội dung, bản chất của ý thức.', y2: 'Ý thức có tính độc lập tương đối, tác động trở lại vật chất thông qua hoạt động thực tiễn.', ppl: 'Tôn trọng khách quan, phát huy tính năng động chủ quan; chống bệnh chủ quan duy ý chí và thụ động.' },
+      { id: 4, cat: 'pbc', title: '4. Nguyên lý Mối liên hệ phổ biến', scenario: 'lien_he', short: 'Tính khách quan, phổ biến, đa dạng & Quan điểm toàn diện.', y1: 'Mọi sự vật, hiện tượng đều tồn tại trong mối liên hệ tác động qua lại, ràng buộc và chuyển hóa lẫn nhau.', y2: 'Có 3 tính chất: Khách quan, Phổ biến, Đa dạng phong phú.', ppl: 'Vận dụng Quan điểm toàn diện (xem xét nhiều mặt nhưng có trọng tâm) và Lịch sử - cụ thể; chống phiến diện, chiết trung, ngụy biện.' },
+      { id: 5, cat: 'pbc', title: '5. Nguyên lý về Sự phát triển', scenario: 'phu_dinh', short: 'Vận động đi lên từ thấp đến cao & Quan điểm phát triển.', y1: 'Phát triển là quá trình vận động theo khuynh hướng đi lên từ thấp đến cao, từ kém hoàn thiện đến hoàn thiện hơn.', y2: 'Có tính khách quan, phổ biến, kế thừa và đa dạng.', ppl: 'Vận dụng Quan điểm phát triển: tin tưởng cái mới, ủng hộ cái tiến bộ, chống tư tưởng bảo thủ, trì trệ.' },
+      { id: 6, cat: 'pbc', title: '6. Quy luật Lượng – Chất', scenario: 'luong_chat', short: 'Chất, Lượng, Độ, Điểm nút, Bước nhảy — cách thức của sự phát triển.', y1: 'Tích lũy dần về Lượng trong giới hạn Độ, khi đạt Điểm nút sẽ thực hiện Bước nhảy làm thay đổi về Chất.', y2: 'Chất mới ra đời lại tác động trở lại làm thay đổi quy mô, nhịp điệu của Lượng.', ppl: 'Tích lũy từng bước; chống bệnh nóng vội chủ quan (tả khuynh) và bảo thủ trì trệ (hữu khuynh).' },
+      { id: 7, cat: 'pbc', title: '7. Quy luật Mâu thuẫn', scenario: 'hinh_thai', short: 'Thống nhất & đấu tranh của các mặt đối lập — nguồn gốc, động lực phát triển.', y1: 'Mọi sự vật đều chứa đựng các mặt đối lập vừa thống nhất (nương tựa nhau) vừa đấu tranh (bài trừ nhau).', y2: 'Lênin khẳng định: Sự thống nhất là tương đối, tạm thời; sự đấu tranh là tuyệt đối.', ppl: 'Tôn trọng mâu thuẫn khách quan, phân tích và giải quyết mâu thuẫn bằng đấu tranh phù hợp, không điều hòa mâu thuẫn.' },
+      { id: 8, cat: 'pbc', title: '8. Quy luật Phủ định của phủ định', scenario: 'phu_dinh', short: 'Phủ định biện chứng, đường xoáy ốc & kế thừa có chọn lọc.', y1: 'Phủ định biện chứng tự thân, khách quan và có kế thừa những giá trị tích cực của cái cũ.', y2: 'Qua ít nhất 2 lần phủ định, sự vật phát triển theo đường xoáy ốc tiến lên.', ppl: 'Biết kế thừa tinh hoa văn hóa dân tộc và nhân loại, không phủ định sạch trơn.' },
+      { id: 9, cat: 'pbc', title: '9. Cặp phạm trù: Riêng–Chung & Nguyên nhân', scenario: 'rieng_chung', short: 'Công thức R = C + ĐN và phân biệt Nguyên nhân – Điều kiện – Nguyên cớ.', y1: 'Cái chung nằm trong cái riêng (R = C + ĐN). Cái đơn nhất và cái chung có thể chuyển hóa cho nhau.', y2: 'Nguyên nhân sinh ra kết quả; Điều kiện hỗ trợ nguyên nhân; Nguyên cớ chỉ là hiện tượng bề ngoài ngẫu nhiên.', ppl: 'Không đồng nhất nguyên nhân với nguyên cớ; vận dụng cái chung linh hoạt vào từng cái riêng.' },
+      { id: 10, cat: 'dvbc', title: '10. Quá trình Nhận thức & Chân lý', scenario: 'nhan_thuc', short: 'Trực quan sinh động → Tư duy trừu tượng → Thực tiễn & 3 tính chất chân lý.', y1: 'Nhận thức cảm tính (cảm giác, tri giác, biểu tượng) → Nhận thức lý tính (khái niệm, phán đoán, suy luận) → Thực tiễn.', y2: 'Chân lý có tính khách quan, tính tương đối/tuyệt đối và tính cụ thể.', ppl: 'Gắn học với hành, lý luận gắn liền với thực tiễn; lấy thực tiễn làm tiêu chuẩn kiểm nghiệm chân lý.' },
+      { id: 11, cat: 'dvls', title: '11. Sản xuất vật chất, LLSX & QHSX', scenario: 'llsx', short: 'Người lao động quan trọng nhất, KH-CN là LLSX trực tiếp, QHSX phù hợp LLSX.', y1: 'LLSX gồm Người lao động (quan trọng nhất) + Tư liệu sản xuất. Ngày nay khoa học là LLSX trực tiếp.', y2: 'QHSX gồm sở hữu TLSX (quyết định), tổ chức quản lý và phân phối. LLSX quyết định QHSX.', ppl: 'Muốn phát triển kinh tế phải phát triển LLSX (con người, công nghệ) và hoàn thiện QHSX phù hợp.' },
+      { id: 12, cat: 'dvls', title: '12. CSHT – KTTT & TTXH – YTXH', scenario: 'csht_kttt', short: 'Phân biệt CSHT với hạ tầng kỹ thuật; YTXH lạc hậu hơn TTXH; Kinh tế & Văn hóa.', y1: 'CSHT là toàn bộ QHSX hợp thành cơ cấu kinh tế (KHÔNG phải điện đường trường trạm). CSHT quyết định KTTT.', y2: 'KTTT tác động trở lại CSHT. Ý thức xã hội thường lạc hậu hơn Tồn tại xã hội nhưng có thể vượt trước.', ppl: 'Đổi mới kinh tế làm trọng tâm đồng thời xây dựng hệ thống chính trị, pháp luật và văn hóa tiên tiến.' },
+      { id: 13, cat: 'dvls', title: '13. Hình thái Kinh tế – Xã hội', scenario: 'hinh_thai', short: 'Quá trình lịch sử - tự nhiên & khả năng "bỏ qua" giai đoạn phát triển.', y1: 'Sự thay thế 5 hình thái KT-XH (CSNT → CHNL → PK → TBCN → CSCN) là quá trình lịch sử - tự nhiên.', y2: 'Một số quốc gia có thể phát triển rút ngắn, "bỏ qua" một hình thái (như Việt Nam bỏ qua chế độ TBCN) nhưng kế thừa thành tựu KH-CN.', ppl: 'Kiên định con đường đi lên CNXH phù hợp quy luật khách quan và đặc thù dân tộc.' },
+      { id: 14, cat: 'dvls', title: '14. Giai cấp, Nhà nước & Cách mạng XH', scenario: 'hinh_thai', short: 'Nguồn gốc từ tư hữu TLSX; 3 đặc trưng Nhà nước; phân biệt CMXH với cải cách/đảo chính.', y1: 'Giai cấp & Nhà nước xuất hiện từ chế độ tư hữu TLSX và mâu thuẫn giai cấp không thể điều hòa.', y2: 'Nguyên nhân sâu xa của CMXH là mâu thuẫn kinh tế (LLSX >< QHSX). Không đồng nhất CMXH với cải cách hay đảo chính.', ppl: 'Xây dựng Nhà nước pháp quyền XHCN của dân, do dân, vì dân.' },
+      { id: 15, cat: 'dvls', title: '15. Con người, Quần chúng & Tôn giáo', scenario: 'lanh_tu', short: 'Tổng hòa QHXH, "Lấy dân làm gốc" & phân biệt Tôn giáo – Tín ngưỡng – Mê tín.', y1: 'Bản chất con người là tổng hòa các quan hệ xã hội. Quần chúng nhân dân sáng tạo ra lịch sử; Lãnh tụ định hướng.', y2: 'Phân biệt rõ: Tôn giáo (có giáo lý, giáo hội), Tín ngưỡng (thờ cúng tổ tiên, nét đẹp văn hóa), Mê tín dị đoan (mù quáng, gây hại).', ppl: 'Thực hiện phương châm "Lấy dân làm gốc"; tôn trọng tự do tín ngưỡng, kiên quyết bài trừ mê tín dị đoan.' },
+    ];
+
+    let currentLibFilter = 'all';
+
+    function filterLibrary(cat) {
+      currentLibFilter = cat;
+      document.querySelectorAll('.lib-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === cat;
+        btn.className = active
+          ? 'lib-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-paper dark:bg-amberAccent dark:text-ink'
+          : 'lib-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10';
+      });
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const q = (document.getElementById('library-search').value || '').toLowerCase();
+      const filtered = LIBRARY_TOPICS.filter(t =>
+        (currentLibFilter === 'all' || t.cat === currentLibFilter) &&
+        (t.title.toLowerCase().includes(q) || t.short.toLowerCase().includes(q))
+      );
+
+      const badgeColors = { dvbc: 'bg-terracotta/15 text-terracotta', pbc: 'bg-tealAccent/15 text-tealAccent', dvls: 'bg-indigoAccent/15 text-indigoAccent' };
+      const badgeNames = { dvbc: 'Duy vật biện chứng', pbc: 'Phép biện chứng', dvls: 'Duy vật lịch sử' };
+
+      document.getElementById('library-grid').innerHTML = filtered.map(t => `
+        <article class="bg-white dark:bg-nightCard rounded-3xl border border-ink/10 dark:border-white/10 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${badgeColors[t.cat]}">${badgeNames[t.cat]}</span>
+            <h3 class="text-lg font-extrabold leading-snug">${t.title}</h3>
+            <p class="text-xs sm:text-sm opacity-75 leading-relaxed">${t.short}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-ink/10 dark:border-white/10">
+            <button onclick="openTopicModal(${t.id})" class="text-xs font-extrabold text-amberAccent hover:underline">Đọc chi tiết →</button>
+            <button onclick="jumpToRoomScenario('${t.scenario}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-tealAccent/15 text-tealAccent dark:text-emerald-300 hover:bg-tealAccent/25">🏠 Thử trong Phòng</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openTopicModal(id) {
+      const t = LIBRARY_TOPICS.find(x => x.id === id);
+      if (!t) return;
+      if (!appState.readTopics.includes(id)) {
+        appState.readTopics.push(id);
+        addXP(10, `Đọc chủ đề #${id}`);
+      }
+      document.getElementById('topic-modal-body').innerHTML = `
+        <h3 class="text-2xl font-extrabold pr-8">${t.title}</h3>
+        <div class="p-4 rounded-2xl bg-paperDark/70 dark:bg-nightBg space-y-2 text-sm">
+          <p><strong>• Ý 1 (Cốt lõi):</strong> ${t.y1}</p>
+          <p><strong>• Ý 2 (Mở rộng):</strong> ${t.y2}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-tealAccent/10 border border-tealAccent/25 text-sm">
+          <strong class="text-tealAccent dark:text-emerald-300">🎯 Ý nghĩa phương pháp luận:</strong> ${t.ppl}
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeTopicModal(); jumpToRoomScenario('${t.scenario}')" class="px-5 py-2.5 rounded-xl bg-amberAccent text-white text-xs font-extrabold">🏠 Thử nghiệm trong Căn Phòng →</button>
+        </div>
+      `;
+      const m = document.getElementById('topic-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeTopicModal() {
+      const m = document.getElementById('topic-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function jumpToRoomScenario(scId) {
+      switchMainTab('room');
+      triggerScenario(scId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. ĐẤU TRƯỜNG NHẬN ĐỊNH ĐÚNG / SAI (20 CÂU KINH ĐIỂN TỪ ĐỀ CƯƠNG)
+    // =========================================================================
+    const ARENA_QUESTIONS = [
+      { q: 'Đồng nhất phạm trù Vật chất của Triết học Mác - Lênin với một vật thể cụ thể như nước là đúng.', ans: false, exp: 'SAI. Nước chỉ là một dạng vật chất cụ thể, hữu hạn; còn Vật chất triết học là phạm trù khái quát toàn bộ thực tại khách quan vô hạn.' },
+      { q: 'Động vật bậc cao cũng có ý thức giống như con người.', ans: false, exp: 'SAI. Động vật chỉ có tâm lý loài và bản năng sinh học. Ý thức người chỉ hình thành nhờ bộ não người, lao động và ngôn ngữ.' },
+      { q: 'Nội dung của ý thức chẳng qua là vật chất được đem chuyển vào trong đầu óc con người và được cải biến đi ở trong đó.', ans: true, exp: 'ĐÚNG. Đây là luận điểm kinh điển của C. Mác về bản chất phản ánh năng động, sáng tạo của ý thức.' },
+      { q: 'Ý thức có thể tự mình quyết định và làm biến đổi trực tiếp thế giới vật chất mà không cần thông qua thực tiễn.', ans: false, exp: 'SAI. Vật chất quyết định ý thức; ý thức chỉ tác động lại vật chất thông qua hoạt động thực tiễn của con người.' },
+      { q: 'Câu nói của Heraclit "Không ai tắm hai lần trên cùng một dòng sông" thể hiện quan điểm biện chứng về sự vận động.', ans: true, exp: 'ĐÚNG. Mọi sự vật đều không ngừng vận động, biến đổi, phát triển.' },
+      { q: 'Câu tục ngữ "Có công mài sắt, có ngày nên kim" phản ánh Quy luật Lượng – Chất.', ans: true, exp: 'ĐÚNG. Tích lũy dần về lượng (mài sắt kiên trì) sẽ dẫn đến sự thay đổi về chất (thành cây kim).' },
+      { q: 'Trong nhận thức và thực tiễn, có thể đồng nhất Nguyên nhân với Nguyên cớ và Điều kiện.', ans: false, exp: 'SAI. Nguyên nhân trực tiếp sinh ra kết quả; Điều kiện hỗ trợ; Nguyên cớ chỉ là hiện tượng bề ngoài ngẫu nhiên.' },
+      { q: 'Trong Lực lượng sản xuất, Người lao động là yếu tố quan trọng nhất.', ans: true, exp: 'ĐÚNG. Con người chế tạo, vận hành công cụ lao động và sáng tạo ra mọi giá trị vật chất.' },
+      { q: 'Ngày nay, Khoa học – Công nghệ đang trở thành lực lượng sản xuất trực tiếp.', ans: true, exp: 'ĐÚNG. Tri thức khoa học kết tinh trực tiếp vào công cụ, quy trình và trình độ người lao động.' },
+      { q: 'Cơ sở hạ tầng trong Triết học Mác - Lênin chính là hệ thống điện, đường, trường, trạm.', ans: false, exp: 'SAI. Điện, đường, trường, trạm là hạ tầng kỹ thuật. CSHT là toàn bộ các Quan hệ sản xuất hợp thành cơ cấu kinh tế.' },
+      { q: 'Kiến trúc thượng tầng hoàn toàn thụ động, không có vai trò gì đối với Cơ sở hạ tầng.', ans: false, exp: 'SAI. KTTT có tính độc lập tương đối và tác động mạnh mẽ trở lại CSHT (thúc đẩy hoặc kìm hãm).' },
+      { q: 'Ý thức xã hội thường có xu hướng lạc hậu hơn so với Tồn tại xã hội.', ans: true, exp: 'ĐÚNG. Do sức mạnh của thói quen, tập quán truyền thống và sự biến đổi nhanh của tồn tại xã hội.' },
+      { q: 'Sự phát triển của các Hình thái kinh tế - xã hội là một quá trình lịch sử - tự nhiên.', ans: true, exp: 'ĐÚNG. Nó tuân theo các quy luật khách quan (LLSX quyết định QHSX, CSHT quyết định KTTT), không phụ thuộc ý muốn chủ quan.' },
+      { q: 'Giai cấp và Nhà nước đã xuất hiện ngay từ xã hội Cộng sản nguyên thủy.', ans: false, exp: 'SAI. Giai cấp và Nhà nước chỉ xuất hiện từ xã hội Chiếm hữu nô lệ khi có chế độ tư hữu TLSX.' },
+      { q: 'Nhà nước luôn mang bản chất của giai cấp thống trị về kinh tế và chính trị.', ans: true, exp: 'ĐÚNG. Nhà nước là công cụ quyền lực đặc biệt ra đời từ mâu thuẫn giai cấp không thể điều hòa.' },
+      { q: 'Nguyên nhân sâu xa của mọi cuộc Cách mạng xã hội là mâu thuẫn kinh tế giữa LLSX phát triển với QHSX lỗi thời.', ans: true, exp: 'ĐÚNG. Mâu thuẫn giữa LLSX mới và QHSX cũ kìm hãm là nguyên nhân sâu xa nhất.' },
+      { q: 'Có thể đồng nhất Cách mạng xã hội với cải cách, đổi mới hoặc đảo chính.', ans: false, exp: 'SAI. CMXH thay đổi căn bản chế độ xã hội; cải cách chỉ sửa đổi bộ phận; đảo chính chỉ thay đổi người cầm quyền.' },
+      { q: 'Tôn giáo, Tín ngưỡng và Mê tín dị đoan là ba khái niệm hoàn toàn giống nhau.', ans: false, exp: 'SAI. Tín ngưỡng là nét đẹp văn hóa (thờ tổ tiên); Tôn giáo có giáo lý, giáo hội; Mê tín dị đoan là tin mù quáng gây hại.' },
+      { q: 'Giữa Kinh tế và Văn hóa không có cái nào quyết định cái nào.', ans: false, exp: 'SAI. Kinh tế (CSHT) quyết định Văn hóa (KTTT), đồng thời Văn hóa tác động trở lại rất mạnh mẽ đối với Kinh tế.' },
+      { q: 'Sứ mệnh lịch sử của giai cấp công nhân xuất phát từ ý muốn chủ quan của C. Mác.', ans: false, exp: 'SAI. Nó được quy định khách quan bởi địa vị kinh tế - xã hội của giai cấp công nhân gắn với nền đại công nghiệp.' },
+    ];
+
+    let arenaIdx = 0, arenaScore = 0, arenaStreak = 0, arenaAnswered = false;
+
+    function renderArena() {
+      const body = document.getElementById('arena-body');
+      document.getElementById('arena-score').textContent = arenaScore;
+      document.getElementById('arena-streak').textContent = arenaStreak;
+
+      if (arenaIdx >= ARENA_QUESTIONS.length) {
+        body.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-5xl">🏆</div>
+            <h3 class="text-2xl font-extrabold">Hoàn thành Đấu Trường!</h3>
+            <p class="text-base font-bold text-tealAccent">Bạn trả lời đúng ${arenaScore} / ${ARENA_QUESTIONS.length} câu nhận định!</p>
+            <button onclick="restartArena()" class="px-6 py-3 rounded-2xl bg-amberAccent text-white font-extrabold text-sm">Chơi lại từ đầu</button>
+          </div>`;
+        return;
+      }
+
+      const item = ARENA_QUESTIONS[arenaIdx];
+      body.innerHTML = `
+        <div class="flex justify-between text-xs font-bold opacity-60">
+          <span>Câu ${arenaIdx + 1} / ${ARENA_QUESTIONS.length}</span>
+          <span>Nhận định Đúng / Sai</span>
+        </div>
+        <div class="p-5 sm:p-6 rounded-2xl bg-paperDark/70 dark:bg-nightBg border border-ink/10 dark:border-white/10">
+          <p class="text-base sm:text-lg font-bold leading-relaxed">“${item.q}”</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="answerArena(true)" class="py-4 rounded-2xl bg-tealAccent text-white font-extrabold text-sm sm:text-base hover:opacity-90 transition-all">✓ ĐÚNG</button>
+          <button onclick="answerArena(false)" class="py-4 rounded-2xl bg-terracotta text-white font-extrabold text-sm sm:text-base hover:opacity-90 transition-all">✕ SAI</button>
+        </div>
+        <div id="arena-feedback" class="hidden p-4 rounded-2xl text-sm leading-relaxed space-y-3"></div>
+      `;
+      arenaAnswered = false;
+    }
+
+    function answerArena(choice) {
+      if (arenaAnswered) return;
+      arenaAnswered = true;
+      const item = ARENA_QUESTIONS[arenaIdx];
+      const ok = choice === item.ans;
+      const fb = document.getElementById('arena-feedback');
+
+      if (ok) {
+        arenaScore++; arenaStreak++;
+        addXP(10, 'Nhận định chuẩn xác!');
+        fb.className = 'p-4 rounded-2xl bg-tealAccent/15 border border-tealAccent/35 text-sm space-y-3';
+      } else {
+        arenaStreak = 0;
+        fb.className = 'p-4 rounded-2xl bg-terracotta/15 border border-terracotta/35 text-sm space-y-3 anim-shake';
+      }
+      document.getElementById('arena-score').textContent = arenaScore;
+      document.getElementById('arena-streak').textContent = arenaStreak;
+
+      fb.innerHTML = `
+        <p class="font-extrabold">${ok ? '🎉 Chính xác!' : '💡 Chưa đúng rồi!'}</p>
+        <p>${item.exp}</p>
+        <button onclick="nextArenaQuestion()" class="px-5 py-2 rounded-xl bg-ink dark:bg-amberAccent text-paper dark:text-ink font-bold text-xs">Câu tiếp theo →</button>
+      `;
+    }
+
+    function nextArenaQuestion() { arenaIdx++; renderArena(); }
+    function restartArena() { arenaIdx = 0; arenaScore = 0; arenaStreak = 0; renderArena(); }
+
+    // =========================================================================
+    // 8. PHÒNG THÍ NGHIỆM KINH ĐIỂN & 8 THẺ LẬT 3D
+    // =========================================================================
+    function switchClassicLab(name) {
+      ['plato', 'trolley', 'theseus'].forEach(n => {
+        document.getElementById('clab-' + n).classList.toggle('hidden', n !== name);
+        const btn = document.getElementById('clab-btn-' + n);
+        btn.className = n === name
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-paper dark:bg-amberAccent dark:text-ink'
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-paperDark dark:bg-white/10';
+      });
+    }
+
+    function updatePlatoLab(val) {
+      const s = Number(val);
+      const titles = ['', 'Giai đoạn 1: Tin vào những cái bóng', 'Giai đoạn 2: Quay đầu thấy ngọn lửa', 'Giai đoạn 3: Bước ra ánh sáng mặt trời'];
+      const descs = ['', 'Người bị xích chỉ thấy cái bóng trên vách hang và tưởng đó là toàn bộ sự thật.', 'Phá xiềng quay lại, bạn nhận ra những cái bóng kia chỉ do ánh lửa hắt lên.', 'Bước ra khỏi hang, bạn thấy thế giới chân lý rực rỡ sắc màu thật sự!'];
+      document.getElementById('plato-title').textContent = titles[s];
+      document.getElementById('plato-desc').textContent = descs[s];
+      document.getElementById('plato-sunlight').style.opacity = s === 3 ? '1' : '0.15';
+      document.getElementById('plato-shadows').style.opacity = s === 1 ? '1' : '0.25';
+      document.getElementById('plato-fire').style.opacity = s >= 2 ? '1' : '0.3';
+      document.getElementById('plato-person').setAttribute('transform', `translate(${[0, 210, 290, 410][s]}, 200)`);
+    }
+
+    function runClassicTrolley(choice) {
+      const car = document.getElementById('trolley-car');
+      const res = document.getElementById('trolley-result');
+      res.classList.remove('hidden');
+      if (choice === 'pull') {
+        car.style.transform = 'translate(350px, 60px)';
+        res.textContent = 'John Stuart Mill (Vị lợi) ủng hộ bạn vì cứu được 5 người. Immanuel Kant (Bổn phận) phản biện rằng không được dùng 1 người vô tội làm công cụ.';
+      } else {
+        car.style.transform = 'translate(320px, 134px)';
+        res.textContent = 'Immanuel Kant hiểu nguyên tắc không trực tiếp gây hại của bạn, còn Mill cho rằng không hành động cũng là một lựa chọn.';
+      }
+    }
+
+    const thParts = { sail: false, mast: false, hull: false };
+    function toggleTheseus(part) {
+      thParts[part] = !thParts[part];
+      const colors = { sail: ['#E8DCC4', '#FDE047'], mast: ['#7C5A43', '#D97706'], hull: ['#8B5E3C', '#C2410C'] };
+      document.getElementById('th-' + part).setAttribute('fill', colors[part][thParts[part] ? 1 : 0]);
+      const c = Object.values(thParts).filter(Boolean).length;
+      document.getElementById('theseus-msg').textContent = c === 3 ? 'Đã thay 3/3 (100%)! Liệu đây còn là con tàu ban đầu hay một con tàu mới?' : `Đã thay: ${c}/3 bộ phận.`;
+    }
+
+    const FLASHCARDS_DATA = [
+      { id: 'f1', title: 'Độ – Điểm nút – Bước nhảy', q: 'Mối quan hệ giữa Lượng và Chất diễn ra thế nào?', a: 'Tích lũy Lượng trong Độ → đạt Điểm nút → thực hiện Bước nhảy để sinh ra Chất mới.' },
+      { id: 'f2', title: 'Phủ định biện chứng', q: 'Khác gì với phủ định sạch trơn?', a: 'Phủ định biện chứng có tính khách quan và tính kế thừa tinh hoa của cái cũ, tạo đường xoáy ốc đi lên.' },
+      { id: 'f3', title: 'R = C + ĐN', q: 'Công thức cặp phạm trù Cái riêng – Cái chung?', a: 'Mỗi Cái riêng (R) là sự thống nhất giữa Cái chung (C - lặp lại ở nhiều vật) và Cái đơn nhất (ĐN - độc bản).' },
+      { id: 'f4', title: 'CSHT ≠ Hạ tầng kỹ thuật', q: 'Cơ sở hạ tầng trong Triết học Mác là gì?', a: 'Là toàn bộ các Quan hệ sản xuất hợp thành cơ cấu kinh tế của xã hội, KHÔNG phải điện đường trường trạm.' },
+      { id: 'f5', title: 'Chân lý & Thực tiễn', q: 'Làm sao biết một nhận định là đúng hay sai?', a: 'Thực tiễn là tiêu chuẩn duy nhất kiểm nghiệm chân lý. Chân lý mang tính khách quan và cụ thể.' },
+      { id: 'f6', title: 'Vòng Tròn Kiểm Soát', q: 'Bí quyết bình an của Chủ nghĩa Khắc Kỷ?', a: 'Tập trung năng lượng vào điều mình kiểm soát được (suy nghĩ, hành động) và buông lo âu về phần còn lại.' },
+      { id: 'f7', title: 'Dao Cạo Occam', q: 'Chọn lời giải thích nào khi có nhiều giả thuyết?', a: 'Lời giải thích đơn giản nhất, ít giả định rườm rà nhất thường gần với sự thật nhất.' },
+      { id: 'f8', title: 'Trang Chu Mộng Điệp', q: 'Người mơ hóa bướm hay bướm mơ hóa người?', a: 'Trang Tử nhắc ta mở rộng góc nhìn, không cố chấp vào ranh giới cứng nhắc để tâm trí tự do.' },
+    ];
+
+    function renderFlashcards() {
+      document.getElementById('flashcards-grid').innerHTML = FLASHCARDS_DATA.map(c => `
+        <div class="flip-card h-56 cursor-pointer" onclick="flipCard3D(this, '${c.id}')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front bg-white dark:bg-nightCard rounded-3xl border-2 border-ink/10 dark:border-white/10 p-5 flex flex-col justify-between shadow-sm">
+              <span class="text-[11px] font-extrabold text-amberAccent uppercase">Thẻ 3D</span>
+              <div class="text-center space-y-1.5">
+                <h3 class="text-base font-extrabold">${c.title}</h3>
+                <p class="text-xs opacity-75">${c.q}</p>
+              </div>
+              <span class="text-[11px] font-bold text-center text-tealAccent">Nhấn để lật ↻</span>
+            </div>
+            <div class="flip-card-back bg-ink dark:bg-indigoAccent text-paper rounded-3xl p-5 flex flex-col justify-between shadow-lg">
+              <span class="text-[11px] font-extrabold text-amberAccent uppercase">${c.title}</span>
+              <p class="text-xs sm:text-sm leading-relaxed">${c.a}</p>
+              <span class="text-[10px] opacity-60 text-center">Nhấn để quay lại</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function flipCard3D(el, id) {
+      el.classList.toggle('is-flipped');
+      if (!appState.flippedCards.includes(id)) {
+        appState.flippedCards.push(id);
+        addXP(5, 'Lật thẻ kiến thức 3D!');
+      }
+    }
+
+    // =========================================================================
+    // KHỞI CHẠY TOÀN BỘ ỨNG DỤNG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      switchMainTab('room');
+      renderRoomItems();
+      renderMissionChips();
+      renderDefaultPhilosophyCard();
+      renderLibrary();
+      renderArena();
+      renderFlashcards();
+    });
+  </script>
+</body>
+</html>
